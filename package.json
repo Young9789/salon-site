@@ -1,0 +1,13 @@
+{
+  "name": "salon-site",
+  "private": true,
+  "scripts": {
+    "db:local": "wrangler d1 migrations apply salon-bookings --local",
+    "db:remote": "wrangler d1 migrations apply salon-bookings --remote",
+    "dev": "wrangler pages dev",
+    "deploy": "wrangler pages deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
