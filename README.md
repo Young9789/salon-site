@@ -36,7 +36,7 @@ npm install
 npx wrangler login                      # 브라우저에서 Cloudflare 로그인
 
 # 1. 예약 DB 만들기
-npx wrangler d1 create salon-bookings
+npx wrangler d1 create posh-salon-bookings --location wnam
 #   → 출력된 database_id 를 wrangler.toml 의 database_id 에 붙여넣기
 
 # 2. 테이블 만들기

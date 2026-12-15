@@ -2,8 +2,8 @@
   "name": "salon-site",
   "private": true,
   "scripts": {
-    "db:local": "wrangler d1 migrations apply salon-bookings --local",
-    "db:remote": "wrangler d1 migrations apply salon-bookings --remote",
+    "db:local": "wrangler d1 migrations apply posh-salon-bookings --local",
+    "db:remote": "wrangler d1 migrations apply posh-salon-bookings --remote",
     "dev": "wrangler pages dev",
     "deploy": "wrangler pages deploy"
   },
