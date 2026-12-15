@@ -1,22 +1,24 @@
 // ─────────────────────────────────────────────────────────────
 // 미용실 정보 · 시술 메뉴 · 디자이너 · 영업시간
 // 사장님께 받은 실제 정보로 이 파일만 고치면 사이트 전체에 반영됩니다.
+// 가격·디자이너·영업시간·인스타그램/Yelp 링크는 아직 예시 값입니다.
 // ─────────────────────────────────────────────────────────────
 
+// 매장이 있는 지역의 시간대(어바인 = 미국 태평양 시간). 예약 가능 시간·'오늘' 계산에 쓰입니다. (서머타임 자동 반영)
+export const TIME_ZONE = "America/Los_Angeles";
+
 export const SALON = {
-  name: "헤어살롱 온",
-  nameEn: "HAIR SALON ON",
-  tagline: "당신에게 꼭 맞는 온도의 스타일",
-  phone: "02-000-0000",
-  address: "서울특별시 ○○구 ○○로 00, 2층",
+  name: "Posh Salon",
+  tagline: "Style at just the right temperature",
+  phone: "(909) 993-3421",
+  address: "6282 Irvine Blvd, Ste 15, Irvine, CA 92620",
   instagram: "https://instagram.com/",
-  naverMap: "https://map.naver.com/",
-  kakaoMap: "https://map.kakao.com/",
-  parking: "건물 뒤편 주차장 1시간 무료",
+  googleMaps: "https://www.google.com/maps/search/?api=1&query=6282+Irvine+Blvd+Ste+15+Irvine+CA+92620",
+  yelp: "https://www.yelp.com/",
 };
 
 // 요일별 영업시간 (0=일, 1=월 … 6=토). null 이면 휴무.
-// open/close 는 "HH:MM". 마지막 예약은 시술이 close 전에 끝나는 시간까지만 받습니다.
+// open/close 는 24시간제 "HH:MM". 마지막 예약은 시술이 close 전에 끝나는 시간까지만 받습니다.
 export const HOURS = {
   0: { open: "10:00", close: "19:00" },
   1: null, // 월요일 정기휴무
@@ -36,20 +38,20 @@ export const BOOKING = {
   minLeadMinutes: 60,     // 지금으로부터 최소 몇 분 뒤부터 예약 가능
 };
 
-// duration: 예약이 차지하는 시간(분)
+// price: 달러(USD), duration: 예약이 차지하는 시간(분), from: true 면 "시작 가격"
 export const SERVICES = [
-  { id: "cut-w",    category: "커트",   name: "여성 커트",         price: 30000,  duration: 60,  desc: "샴푸 · 드라이 포함" },
-  { id: "cut-m",    category: "커트",   name: "남성 커트",         price: 22000,  duration: 30,  desc: "샴푸 · 스타일링 포함" },
-  { id: "perm-b",   category: "펌",     name: "베이직 펌",         price: 80000,  duration: 120, desc: "기장 추가 있음", from: true },
-  { id: "perm-s",   category: "펌",     name: "셋팅 · 디지털 펌",  price: 150000, duration: 180, desc: "볼륨 · 웨이브", from: true },
-  { id: "perm-d",   category: "펌",     name: "남성 다운펌",       price: 30000,  duration: 30 },
-  { id: "color",    category: "컬러",   name: "전체 염색",         price: 90000,  duration: 120, desc: "기장 추가 있음", from: true },
-  { id: "color-r",  category: "컬러",   name: "뿌리 염색",         price: 60000,  duration: 90 },
-  { id: "clinic",   category: "클리닉", name: "케어 클리닉",       price: 50000,  duration: 60,  desc: "손상모 집중 케어", from: true },
+  { id: "cut-w",    category: "Cut",       name: "Women's Haircut",          price: 75,  duration: 60,  desc: "Includes shampoo & blow-dry" },
+  { id: "cut-m",    category: "Cut",       name: "Men's Haircut",            price: 45,  duration: 30,  desc: "Includes shampoo & styling" },
+  { id: "perm-b",   category: "Perm",      name: "Basic Perm",               price: 150, duration: 120, desc: "Extra charge for long hair", from: true },
+  { id: "perm-s",   category: "Perm",      name: "Digital / Setting Perm",   price: 250, duration: 180, desc: "Volume & soft waves", from: true },
+  { id: "perm-d",   category: "Perm",      name: "Men's Down Perm",          price: 60,  duration: 30 },
+  { id: "color",    category: "Color",     name: "All-Over Color",           price: 150, duration: 120, desc: "Extra charge for long hair", from: true },
+  { id: "color-r",  category: "Color",     name: "Root Touch-Up",            price: 95,  duration: 90 },
+  { id: "clinic",   category: "Treatment", name: "Repair Treatment",         price: 80,  duration: 60,  desc: "Intensive care for damaged hair", from: true },
 ];
 
 export const DESIGNERS = [
-  { id: "yuna", name: "유나", role: "원장",     bio: "자연스러운 펌과 레이어드 커트" },
-  { id: "jiho", name: "지호", role: "실장",     bio: "남성 커트 · 다운펌" },
-  { id: "seri", name: "세리", role: "디자이너", bio: "컬러 · 탈색 전문" },
+  { id: "yuna", name: "Yuna", role: "Owner",          bio: "Natural perms and layered cuts" },
+  { id: "jiho", name: "Jiho", role: "Senior Stylist", bio: "Men's cuts & down perms" },
+  { id: "seri", name: "Seri", role: "Stylist",        bio: "Color & bleach specialist" },
 ];

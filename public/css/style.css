@@ -1,5 +1,4 @@
-@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css");
-@import url("https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Bodoni+Moda:opsz,wght@6..96,500&display=swap");
 
 :root {
   --bg: #f7f2ec;
@@ -12,8 +11,9 @@
   --ok: #3f7a4d;
   --danger: #b23b3b;
   --radius: 14px;
-  --serif: "Noto Serif KR", serif;
-  --sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  --serif: "Cormorant Garamond", Georgia, serif;
+  --logo: "Bodoni Moda", "Didot", "Bodoni 72", Georgia, serif;
+  --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -25,7 +25,6 @@ body {
   font-family: var(--sans);
   font-size: 16px;
   line-height: 1.65;
-  word-break: keep-all;
   -webkit-font-smoothing: antialiased;
 }
 a { color: inherit; }
@@ -40,8 +39,8 @@ img { max-width: 100%; display: block; }
   border-bottom: 1px solid var(--line);
 }
 .site-header .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
-.logo { font-family: var(--serif); font-size: 20px; font-weight: 600; text-decoration: none; letter-spacing: -0.02em; }
-.logo small { display: block; font-family: var(--sans); font-size: 10px; letter-spacing: 0.25em; color: var(--ink-2); font-weight: 500; margin-top: -4px; }
+.logo { font-family: var(--logo); font-size: 21px; font-weight: 500; text-decoration: none; text-transform: uppercase; letter-spacing: 0.16em; line-height: 1.3; }
+.logo small { display: block; font-family: var(--sans); font-size: 9.5px; letter-spacing: 0.42em; color: var(--ink-2); font-weight: 500; margin-top: 1px; }
 .nav { display: flex; align-items: center; gap: 28px; }
 .nav a { text-decoration: none; font-size: 15px; color: var(--ink-2); }
 .nav a:hover { color: var(--ink); }
@@ -188,7 +187,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 .date-btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 .date-btn[aria-pressed="true"] .dw, .date-btn[aria-pressed="true"] .dm { color: #cbbfb4; }
 
-.times { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.times { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
 .time-btn { height: 44px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font: 600 15px var(--sans); color: inherit; cursor: pointer; font-variant-numeric: tabular-nums; }
 .time-btn:hover { border-color: var(--ink); }
 .time-btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
@@ -209,7 +208,7 @@ details.terms p { margin: 6px 0 0; }
 
 .summary { position: sticky; top: 88px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
 .summary h3 { margin: 0 0 16px; font-size: 16px; }
-.summary dl { margin: 0 0 20px; display: grid; grid-template-columns: 64px 1fr; gap: 10px 12px; font-size: 15px; }
+.summary dl { margin: 0 0 20px; display: grid; grid-template-columns: 68px 1fr; gap: 10px 12px; font-size: 15px; }
 .summary dt { color: var(--ink-2); }
 .summary dd { margin: 0; font-weight: 600; }
 .summary dd.muted { color: #b8aca1; font-weight: 400; }
@@ -238,7 +237,7 @@ details.terms p { margin: 6px 0 0; }
 .stat b { color: var(--ink); font-size: 18px; margin-left: 6px; }
 .day-title { font-size: 15px; font-weight: 700; margin: 24px 0 10px; }
 .bk-list { display: grid; gap: 8px; }
-.bk { display: grid; grid-template-columns: 110px 1fr auto; gap: 16px; align-items: center; background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--ink); border-radius: 10px; padding: 14px 16px; }
+.bk { display: grid; grid-template-columns: 120px 1fr auto; gap: 16px; align-items: center; background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--ink); border-radius: 10px; padding: 14px 16px; }
 .bk.cancelled { opacity: .5; border-left-color: #bbb; }
 .bk.cancelled .who { text-decoration: line-through; }
 .bk.done { border-left-color: var(--ok); }

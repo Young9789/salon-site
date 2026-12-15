@@ -1,4 +1,4 @@
-import { loadConfig, fillSalon, won, esc, DAY_NAMES } from "./common.js";
+import { loadConfig, fillSalon, usd, esc, time12, DAY_NAMES_LONG } from "./common.js";
 
 const cfg = await loadConfig();
 fillSalon(cfg.salon);
@@ -17,7 +17,7 @@ document.getElementById("menu-list").innerHTML = Object.entries(groups)
         <div class="menu-item">
           <span class="name">${esc(s.name)}${s.desc ? `<span class="desc">${esc(s.desc)}</span>` : ""}</span>
           <span class="dots"></span>
-          <span class="price">${won(s.price)}${s.from ? " ~" : ""}</span>
+          <span class="price">${usd(s.price)}${s.from ? "+" : ""}</span>
         </div>`
         )
         .join("")}
@@ -30,7 +30,7 @@ document.getElementById("designer-list").innerHTML = cfg.designers
   .map(
     (d) => `
     <div class="designer">
-      <div class="photo" data-label="${esc(d.name)} 프로필 사진"></div>
+      <div class="photo" data-label="${esc(d.name)} — photo"></div>
       <h3>${esc(d.name)}<span>${esc(d.role)}</span></h3>
       <p>${esc(d.bio)}</p>
     </div>`
@@ -41,6 +41,6 @@ document.getElementById("designer-list").innerHTML = cfg.designers
 document.getElementById("hours").innerHTML = [1, 2, 3, 4, 5, 6, 0]
   .map((i) => {
     const h = cfg.hours[i];
-    return `<tr><td>${DAY_NAMES[i]}요일</td><td class="${h ? "" : "closed"}">${h ? `${h.open} – ${h.close}` : "정기 휴무"}</td></tr>`;
+    return `<tr><td>${DAY_NAMES_LONG[i]}</td><td class="${h ? "" : "closed"}">${h ? `${time12(h.open)} – ${time12(h.close)}` : "Closed"}</td></tr>`;
   })
   .join("");

@@ -1,4 +1,4 @@
-import { HOURS, HOLIDAYS, BOOKING, SERVICES, DESIGNERS } from "./config.js";
+import { TIME_ZONE, HOURS, HOLIDAYS, BOOKING, SERVICES, DESIGNERS } from "./config.js";
 
 export const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -13,10 +13,15 @@ export const toMin = (hhmm) => {
 export const toHHMM = (min) =>
   `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
 
-// 한국 시간 기준 현재 날짜(YYYY-MM-DD)와 분
-export function nowKST() {
-  const d = new Date(Date.now() + 9 * 60 * 60 * 1000);
-  return { date: d.toISOString().slice(0, 10), minutes: d.getUTCHours() * 60 + d.getUTCMinutes() };
+// 매장 시간대(TIME_ZONE) 기준 현재 날짜(YYYY-MM-DD)와 0시부터의 분. 서머타임 자동 반영
+const nowFmt = new Intl.DateTimeFormat("en-US", {
+  timeZone: TIME_ZONE,
+  year: "numeric", month: "2-digit", day: "2-digit",
+  hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+});
+export function nowLocal() {
+  const p = Object.fromEntries(nowFmt.formatToParts(new Date()).map((x) => [x.type, x.value]));
+  return { date: `${p.year}-${p.month}-${p.day}`, minutes: Number(p.hour) * 60 + Number(p.minute) };
 }
 
 export function addDays(dateStr, n) {
@@ -30,10 +35,18 @@ export const isValidDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(new Da
 // 해당 날짜의 영업시간. 휴무·예약 불가 범위면 null
 export function hoursFor(dateStr) {
   if (!isValidDate(dateStr) || HOLIDAYS.includes(dateStr)) return null;
-  const today = nowKST().date;
+  const today = nowLocal().date;
   if (dateStr < today || dateStr > addDays(today, BOOKING.windowDays)) return null;
   const h = HOURS[new Date(dateStr + "T00:00:00Z").getUTCDay()];
   return h ? { open: toMin(h.open), close: toMin(h.close) } : null;
+}
+
+// 미국 전화번호: 10자리(앞에 국가번호 1은 허용). 지역번호·국번 첫 자리는 2~9.
+// 올바르면 숫자 10자리, 아니면 null
+export function normalizeUSPhone(input) {
+  let d = String(input || "").replace(/\D/g, "");
+  if (d.length === 11 && d[0] === "1") d = d.slice(1);
+  return /^[2-9]\d{2}[2-9]\d{6}$/.test(d) ? d : null;
 }
 
 export const findService = (id) => SERVICES.find((s) => s.id === id);
@@ -51,7 +64,7 @@ export async function availableSlots(db, dateStr, service, designerId) {
     .all();
 
   const candidates = designerId === "any" ? DESIGNERS.map((d) => d.id) : [designerId];
-  const now = nowKST();
+  const now = nowLocal();
   const earliest = dateStr === now.date ? now.minutes + BOOKING.minLeadMinutes : -1;
 
   const slots = [];

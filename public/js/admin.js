@@ -1,4 +1,4 @@
-import { esc, DAY_NAMES } from "./common.js";
+import { esc, dateLabel, time12, formatUSPhone, telHref } from "./common.js";
 
 const $ = (id) => document.getElementById(id);
 const KEY = "salon-admin";
@@ -9,19 +9,16 @@ const store = {
 };
 let password = store.get();
 
-const STATUS = { confirmed: "예약확정", done: "방문완료", noshow: "노쇼", cancelled: "취소" };
+const STATUS = { confirmed: "Confirmed", done: "Completed", noshow: "No-show", cancelled: "Cancelled" };
 
-const todayKST = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+// 매장 시간대(미국 태평양 시간) 기준 오늘 날짜. en-CA 형식은 YYYY-MM-DD
+const todayLocal = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date());
 const addDays = (d, n) => {
   const x = new Date(d + "T00:00:00Z");
   x.setUTCDate(x.getUTCDate() + n);
   return x.toISOString().slice(0, 10);
 };
-const dayTitle = (d) => {
-  const [, m, day] = d.split("-").map(Number);
-  return `${m}월 ${day}일 (${DAY_NAMES[new Date(d + "T00:00:00Z").getUTCDay()]})${d === todayKST() ? " · 오늘" : ""}`;
-};
-const fmtPhone = (p) => p.replace(/^(\d{3})(\d{3,4})(\d{4})$/, "$1-$2-$3");
+const dayTitle = (d) => `${dateLabel(d)}${d === todayLocal() ? " · Today" : ""}`;
 
 async function api(path, opts = {}) {
   const res = await fetch(path, {
@@ -31,9 +28,9 @@ async function api(path, opts = {}) {
   const data = await res.json().catch(() => ({}));
   if (res.status === 401) {
     logout();
-    throw new Error(data.error || "인증 실패");
+    throw new Error(data.error || "Not authorized");
   }
-  if (!res.ok) throw new Error(data.error || "오류가 발생했어요.");
+  if (!res.ok) throw new Error(data.error || "Something went wrong.");
   return data;
 }
 
@@ -57,14 +54,14 @@ $("login").addEventListener("submit", async (e) => {
     store.set(password);
     showDashboard(true);
   } catch (err) {
-    $("login-error").textContent = "비밀번호가 올바르지 않습니다.";
+    $("login-error").textContent = "Incorrect password.";
   }
 });
 $("logout").addEventListener("click", logout);
 
 document.querySelectorAll("[data-range]").forEach((b) =>
   b.addEventListener("click", () => {
-    const t = todayKST();
+    const t = todayLocal();
     const r = { today: [t, t], tomorrow: [addDays(t, 1), addDays(t, 1)], week: [t, addDays(t, 6)] }[b.dataset.range];
     $("from").value = r[0];
     $("to").value = r[1];
@@ -74,18 +71,18 @@ document.querySelectorAll("[data-range]").forEach((b) =>
 $("refresh").addEventListener("click", load);
 
 async function load() {
-  if (!$("from").value) $("from").value = $("to").value = todayKST();
+  if (!$("from").value) $("from").value = $("to").value = todayLocal();
   if ($("to").value < $("from").value) $("to").value = $("from").value;
   const { bookings } = await api(`/api/admin/bookings?from=${$("from").value}&to=${$("to").value}`);
 
   const active = bookings.filter((b) => b.status !== "cancelled");
   $("stats").innerHTML = `
-    <div class="stat">예약<b>${active.length}</b></div>
-    <div class="stat">방문완료<b>${bookings.filter((b) => b.status === "done").length}</b></div>
-    <div class="stat">취소<b>${bookings.filter((b) => b.status === "cancelled").length}</b></div>`;
+    <div class="stat">Bookings<b>${active.length}</b></div>
+    <div class="stat">Completed<b>${bookings.filter((b) => b.status === "done").length}</b></div>
+    <div class="stat">Cancelled<b>${bookings.filter((b) => b.status === "cancelled").length}</b></div>`;
 
   if (!bookings.length) {
-    $("list").innerHTML = `<p class="empty">이 기간에는 예약이 없어요.</p>`;
+    $("list").innerHTML = `<p class="empty">No bookings in this date range.</p>`;
     return;
   }
   const byDay = {};
@@ -99,13 +96,13 @@ async function load() {
           .map(
             (b) => `
           <div class="bk ${b.status}">
-            <div class="time">${b.time}<small>~ ${b.endTime}</small></div>
+            <div class="time">${time12(b.time)}<small>to ${time12(b.endTime)}</small></div>
             <div>
-              <div class="who">${esc(b.name)}<a href="tel:${b.phone}">${fmtPhone(b.phone)}</a></div>
-              <div class="meta">${esc(b.service_name)} · ${esc(b.designer_name)}${b.any_designer ? '<span class="tag">자동배정</span>' : ""} · #${esc(b.code)}</div>
+              <div class="who">${esc(b.name)}<a href="${telHref(b.phone)}">${esc(b.phone.length === 10 ? formatUSPhone(b.phone) : b.phone)}</a></div>
+              <div class="meta">${esc(b.service_name)} · ${esc(b.designer_name)}${b.any_designer ? '<span class="tag">Auto-assigned</span>' : ""} · #${esc(b.code)}</div>
               ${b.memo ? `<div class="memo">${esc(b.memo)}</div>` : ""}
             </div>
-            <select data-id="${b.id}" aria-label="예약 상태">
+            <select data-id="${b.id}" aria-label="Booking status">
               ${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${k === b.status ? "selected" : ""}>${v}</option>`).join("")}
             </select>
           </div>`
@@ -119,7 +116,7 @@ async function load() {
 $("list").addEventListener("change", async (e) => {
   const sel = e.target.closest("select[data-id]");
   if (!sel) return;
-  if (sel.value === "cancelled" && !confirm("이 예약을 취소할까요? 취소하면 해당 시간이 다시 예약 가능해집니다.")) {
+  if (sel.value === "cancelled" && !confirm("Cancel this booking? The time slot will become available again.")) {
     load();
     return;
   }

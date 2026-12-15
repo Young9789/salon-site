@@ -1,37 +1,37 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex" />
-  <title>예약 관리 · 헤어살롱 온</title>
+  <title>Bookings · Posh Salon</title>
   <link rel="stylesheet" href="/css/style.css" />
 </head>
 <body>
   <header class="site-header">
     <div class="wrap">
-      <a class="logo" href="/">헤어살롱 온<small>예약 관리</small></a>
-      <nav class="nav"><button class="btn sm ghost" id="logout" hidden>로그아웃</button></nav>
+      <a class="logo" href="/">Posh Salon<small>BOOKINGS</small></a>
+      <nav class="nav"><button class="btn sm ghost" id="logout" hidden>Log out</button></nav>
     </div>
   </header>
 
   <main class="admin-page">
     <div class="wrap">
       <form class="login-card" id="login">
-        <h1>관리자 로그인</h1>
-        <label class="field"><span>비밀번호</span><input type="password" name="pw" autocomplete="current-password" required /></label>
-        <button class="btn" type="submit">로그인</button>
+        <h1>Staff login</h1>
+        <label class="field"><span>Password</span><input type="password" name="pw" autocomplete="current-password" required /></label>
+        <button class="btn" type="submit">Log in</button>
         <p class="error" id="login-error"></p>
       </form>
 
       <div id="dashboard" hidden>
         <div class="admin-bar">
-          <h1>예약 현황</h1>
-          <button class="btn sm ghost" data-range="today">오늘</button>
-          <button class="btn sm ghost" data-range="tomorrow">내일</button>
-          <button class="btn sm ghost" data-range="week">7일</button>
-          <input type="date" id="from" aria-label="시작일" /> ~ <input type="date" id="to" aria-label="종료일" />
-          <button class="btn sm" id="refresh">조회</button>
+          <h1>Bookings</h1>
+          <button class="btn sm ghost" data-range="today">Today</button>
+          <button class="btn sm ghost" data-range="tomorrow">Tomorrow</button>
+          <button class="btn sm ghost" data-range="week">7 days</button>
+          <input type="date" id="from" aria-label="From" /> – <input type="date" id="to" aria-label="To" />
+          <button class="btn sm" id="refresh">Show</button>
         </div>
         <div class="stats" id="stats"></div>
         <div id="list"></div>
