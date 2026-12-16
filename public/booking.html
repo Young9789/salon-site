@@ -4,59 +4,55 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Book Online · Posh Salon</title>
+  <link rel="icon" href="/images/favicon-32.jpg" sizes="32x32" />
+  <link rel="icon" href="/images/favicon-192.jpg" sizes="192x192" />
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.jpg" />
   <link rel="stylesheet" href="/css/style.css" />
 </head>
 <body>
   <header class="site-header">
     <div class="wrap">
-      <a class="logo" href="/">Posh Salon</a>
-      <nav class="nav">
+      <a class="logo" href="/"><img src="/images/logo.png" alt="Posh Salon" width="1002" height="218" /></a>
+      <nav class="nav" aria-label="Main">
+        <a href="/#about">About</a>
         <a href="/#menu">Services</a>
         <a href="/#visit">Visit</a>
-        <a class="btn sm ghost" id="call-btn">Call us</a>
       </nav>
+      <a class="btn sm ghost header-book" id="call-btn" href="tel:+19099933421">Call us</a>
     </div>
   </header>
 
   <main class="booking-page">
     <div class="wrap" id="booking-root">
-      <div class="eyebrow">Reservation</div>
+      <div class="eyebrow">Book your visit</div>
       <h1>Book an appointment</h1>
-      <p class="lead">Choose each step in order and your booking is confirmed instantly.</p>
+      <p class="lead">Choose a service, date and time — your booking is confirmed instantly.</p>
 
       <div class="booking-grid">
         <form id="booking-form" novalidate>
           <div class="step" id="step-service">
             <h2><span class="num">1</span>Choose a service</h2>
-            <div class="choice-grid" id="services"></div>
-          </div>
-
-          <div class="step locked" id="step-designer">
-            <h2><span class="num">2</span>Choose a stylist</h2>
-            <div class="choice-grid" id="designers"></div>
+            <div class="choice-grid" id="services"><p class="empty">Loading services…</p></div>
           </div>
 
           <div class="step locked" id="step-date">
-            <h2><span class="num">3</span>Choose a date</h2>
+            <h2><span class="num">2</span>Choose a date</h2>
             <div class="dates" id="dates"></div>
           </div>
 
           <div class="step locked" id="step-time">
-            <h2><span class="num">4</span>Choose a time</h2>
+            <h2><span class="num">3</span>Choose a time</h2>
             <div class="times" id="times"><p class="empty">Please choose a date first.</p></div>
           </div>
 
           <div class="step locked" id="step-info">
-            <h2><span class="num">5</span>Your details</h2>
-            <label class="field"><span>Full name</span><input name="name" autocomplete="name" maxlength="30" required /></label>
-            <label class="field"><span>Mobile phone</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(213) 555-0123" maxlength="16" required /></label>
-            <label class="field"><span>Notes <small style="font-weight:400;color:var(--ink-2)">(optional)</small></span><textarea name="memo" maxlength="300" placeholder="Tell us the style you have in mind or anything about your hair — it helps with your consultation."></textarea></label>
+            <h2><span class="num">4</span>Your details</h2>
+            <label class="field"><span>Full name</span><input name="name" autocomplete="name" maxlength="50" required /></label>
+            <label class="field"><span>Mobile phone</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(909) 555-0123" maxlength="16" required /></label>
+            <label class="field"><span>Email <small class="field-note">(for your booking confirmation)</small></span><input name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required /></label>
+            <label class="field"><span>Notes <small class="field-note">(optional)</small></span><textarea name="memo" maxlength="300" placeholder="Tell us the style you have in mind or anything about your hair — it helps with your consultation."></textarea></label>
             <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
-            <label class="agree"><input type="checkbox" name="agree" /> <span>I agree to the collection and use of my information to manage this appointment. (Required)</span></label>
-            <details class="terms">
-              <summary>Privacy notice</summary>
-              <p>What we collect: name, phone number, notes<br />Why: to confirm your appointment and contact you about it<br />How long: deleted 1 year after your appointment date<br />We never sell or share your information. You may decline, but we can't take online bookings without it.</p>
-            </details>
+            <label class="agree"><input type="checkbox" name="agree" /> <span>I agree to the <a href="/terms" target="_blank">Terms of Service</a> and <a href="/privacy" target="_blank">Privacy Policy</a>. (Required)</span></label>
           </div>
         </form>
 
@@ -64,7 +60,7 @@
           <h3>Your booking</h3>
           <dl>
             <dt>Service</dt><dd id="sum-service" class="muted">Not selected</dd>
-            <dt>Stylist</dt><dd id="sum-designer" class="muted">Not selected</dd>
+            <dt>Stylist</dt><dd id="sum-stylist">Michelle Kim</dd>
             <dt>When</dt><dd id="sum-when" class="muted">Not selected</dd>
             <dt>Price</dt><dd id="sum-price" class="muted">—</dd>
           </dl>
@@ -74,6 +70,13 @@
       </div>
     </div>
   </main>
+
+  <footer>
+    <div class="wrap">
+      <span>© 2026 Posh Salon - All Rights Reserved</span>
+      <span class="footer-links"><a href="/terms">Terms</a><a href="/privacy">Privacy Policy</a></span>
+    </div>
+  </footer>
 
   <script src="/js/booking.js" type="module"></script>
 </body>

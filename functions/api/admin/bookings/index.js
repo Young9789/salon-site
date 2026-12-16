@@ -1,22 +1,69 @@
-import { json, toHHMM, isAdmin, isValidDate } from "../../../_lib/util.js";
+import { STYLIST } from "../../../_lib/config.js";
+import {
+  json, readJson, toMin, toHHMM, isHHMM, isValidDate, getService, randomCode,
+  normalizeUSPhone, normalizeEmail, noConflictSql,
+} from "../../../_lib/util.js";
+import { mailBookingConfirmed } from "../../../_lib/mail.js";
 
-// GET /api/admin/bookings?from=YYYY-MM-DD&to=YYYY-MM-DD  — 관리자용 예약 목록
+// GET /api/admin/bookings?from=YYYY-MM-DD&to=YYYY-MM-DD  — 기간 내 예약과 막힌 시간
 export async function onRequestGet({ request, env }) {
-  if (!(await isAdmin(request, env))) return json({ error: "Incorrect password." }, 401);
-
   const url = new URL(request.url);
   const from = url.searchParams.get("from");
   const to = url.searchParams.get("to") || from;
   if (!isValidDate(from) || !isValidDate(to)) return json({ error: "Please check the dates." }, 400);
+  if (to < from) return json({ error: "The end date is before the start date." }, 400);
 
-  const { results } = await env.DB.prepare(
-    `SELECT id, code, name, phone, service_name, designer_id, designer_name, date, start_min, end_min, memo, status, any_designer, created_at
-     FROM bookings WHERE date BETWEEN ? AND ? ORDER BY date, start_min, designer_name`
+  const [b, k] = await env.DB.batch([
+    env.DB.prepare(
+      `SELECT id, code, name, phone, email, service_id, service_name, date, start_min, end_min, memo, status, source, created_at
+       FROM bookings WHERE date BETWEEN ? AND ? ORDER BY date, start_min`
+    ).bind(from, to),
+    env.DB.prepare("SELECT id, date, start_min, end_min, reason FROM blocks WHERE date BETWEEN ? AND ? ORDER BY date, start_min").bind(from, to),
+  ]);
+  const withTimes = (r) => ({ ...r, time: toHHMM(r.start_min), endTime: toHHMM(r.end_min) });
+  return json({ bookings: b.results.map(withTimes), blocks: k.results.map(withTimes) });
+}
+
+// POST /api/admin/bookings  — 전화 예약 등록
+// { name, phone, email?, service, date, time, duration?, memo? }
+// 관리자는 영업시간·예약 가능 기간과 상관없이 등록할 수 있고, 다른 예약·막힌 시간과 겹치면 안 됨
+export async function onRequestPost({ request, env, waitUntil }) {
+  const body = await readJson(request);
+  if (!body) return json({ error: "Invalid request." }, 400);
+
+  const name = String(body.name || "").trim().slice(0, 50);
+  const phone = normalizeUSPhone(body.phone);
+  const email = body.email ? normalizeEmail(body.email) : null;
+  const memo = String(body.memo || "").trim().slice(0, 300);
+  const date = String(body.date || "");
+  const time = String(body.time || "");
+  const service = await getService(env.DB, body.service);
+  const duration = Number(body.duration) || service?.duration;
+
+  if (!name) return json({ error: "Please enter the customer's name." }, 400);
+  if (!phone) return json({ error: "Please enter a valid U.S. phone number." }, 400);
+  if (body.email && !email) return json({ error: "The email address doesn't look right." }, 400);
+  if (!service) return json({ error: "Please choose a service." }, 400);
+  if (!Number.isInteger(duration) || duration < 5 || duration > 720) return json({ error: "Please enter how long the service takes (minutes)." }, 400);
+  if (!isValidDate(date)) return json({ error: "Please choose a date." }, 400);
+  if (!isHHMM(time)) return json({ error: "Please choose a time." }, 400);
+
+  const start = toMin(time);
+  const end = start + duration;
+  if (end > 24 * 60) return json({ error: "The appointment must end by midnight." }, 400);
+
+  const code = randomCode();
+  const res = await env.DB.prepare(
+    `INSERT INTO bookings (code, name, phone, email, service_id, service_name, designer_id, designer_name, date, start_min, end_min, memo, source)
+     SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, 'phone'
+     WHERE ${noConflictSql(9, 10, 11, 13)}`
   )
-    .bind(from, to)
-    .all();
+    .bind(code, name, phone, email, service.id, service.name, STYLIST.id, STYLIST.name, date, start, end, memo, null)
+    .run();
+  if (res.meta.changes !== 1) return json({ error: "That time overlaps another booking or a blocked time." }, 409);
 
-  return json({
-    bookings: results.map((b) => ({ ...b, time: toHHMM(b.start_min), endTime: toHHMM(b.end_min) })),
-  });
+  if (email) {
+    waitUntil(mailBookingConfirmed(env, { code, name, email, service_name: service.name, designer_name: STYLIST.name, date, start_min: start, end_min: end }));
+  }
+  return json({ ok: true, code }, 201);
 }

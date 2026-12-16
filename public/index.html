@@ -4,22 +4,26 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Posh Salon · Irvine, CA</title>
-  <meta name="description" content="Style at just the right temperature. Haircuts, perms, color and treatments in Irvine, CA. Book online in a minute." />
+  <meta name="description" content="A cut above the rest. Haircuts, perms, color, styling, makeup and treatments at Posh Salon in Irvine, CA. Book online." />
   <meta property="og:title" content="Posh Salon · Irvine, CA" />
-  <meta property="og:description" content="Haircuts, perms, color and treatments. Book online in a minute." />
+  <meta property="og:description" content="Unlock your true Glamour Potential. Book your appointment online." />
+  <meta property="og:image" content="/images/hero.jpg" />
+  <link rel="icon" href="/images/favicon-32.jpg" sizes="32x32" />
+  <link rel="icon" href="/images/favicon-192.jpg" sizes="192x192" />
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.jpg" />
   <link rel="stylesheet" href="/css/style.css" />
 </head>
 <body>
   <header class="site-header">
     <div class="wrap">
-      <a class="logo" href="/">Posh Salon</a>
-      <nav class="nav">
+      <a class="logo" href="/"><img src="/images/logo.png" alt="Posh Salon" width="1002" height="218" /></a>
+      <nav class="nav" aria-label="Main">
         <a href="#about">About</a>
         <a href="#menu">Services</a>
-        <a href="#designers">Stylists</a>
+        <a href="#lookbook">Lookbook</a>
         <a href="#visit">Visit</a>
-        <a class="btn sm" href="/booking">Book now</a>
       </nav>
+      <a class="btn sm header-book" href="/booking">Book now</a>
     </div>
   </header>
 
@@ -27,28 +31,27 @@
     <section class="hero">
       <div class="wrap">
         <div>
-          <div class="eyebrow">Hair · Color · Care</div>
-          <h1>Style at just<br />the right temperature</h1>
-          <p>We talk through your face shape, hair type and daily routine before we pick a style — so you leave with hair that's easy to manage and looks great for weeks.</p>
+          <div class="eyebrow">Unlock your true Glamour Potential</div>
+          <h1>A cut above the rest</h1>
+          <p>Ready to experience the best beauty services in Irvine? Book your appointment at Posh Salon today and let our experts transform your look. Whether you’re preparing for a special event or just need a routine haircut, we are here to provide exceptional service that leaves you feeling pampered and rejuvenated.</p>
           <div class="actions">
-            <a class="btn" href="/booking">Book online →</a>
+            <a class="btn" href="/booking">Book your visit →</a>
             <a class="btn ghost" href="#menu">View services</a>
           </div>
         </div>
-        <div class="photo" data-label="Salon photo"></div>
+        <img class="hero-img" src="/images/hero.jpg" alt="Stylist styling a client's hair at Posh Salon" width="1920" height="1280" fetchpriority="high" />
       </div>
     </section>
 
     <section id="about" class="alt">
-      <div class="wrap">
-        <div class="section-head">
-          <div class="eyebrow">About</div>
-          <h2>What a small salon does best</h2>
-        </div>
-        <div class="about">
-          <div><h3>One-on-one consultation</h3><p>We take time to understand what you want, and show you how to style it at home.</p></div>
-          <div><h3>By appointment</h3><p>No waiting around — we start right at your booked time.</p></div>
-          <div><h3>Gentle products</h3><p>Mild formulas and care products chosen for your scalp and hair condition.</p></div>
+      <div class="wrap about-wrap">
+        <img class="about-img" src="/images/about.jpg" alt="Stylist consulting with a client at Posh Salon" width="750" height="1125" loading="lazy" />
+        <div>
+          <div class="eyebrow">About Us</div>
+          <h2 class="section-title">Welcome to Posh Salon</h2>
+          <p>Welcome to Posh Salon, Irvine's premier beauty shop and salon, where your transformation is our passion. With over 15 years of expert experience, our dedicated team of stylists is committed to delivering unparalleled beauty services tailored to your unique style and preferences. Located in the heart of Irvine, we are proud to be your go-to destination for all your beauty needs, consistently earning the highest reviews on Yelp for our exceptional service and expertise.</p>
+          <p>Founded on the principles of excellence and creativity, Posh Salon has been serving the Irvine community with dedication and passion. Our lead stylist, with over 15 years in the industry, brings a wealth of knowledge and skill to our salon. We believe in continuous learning and innovation, ensuring we stay ahead of the latest trends and techniques in hair and beauty.</p>
+          <a class="btn" href="/booking">Book now</a>
         </div>
       </div>
     </section>
@@ -56,41 +59,99 @@
     <section id="menu">
       <div class="wrap">
         <div class="section-head">
-          <div class="eyebrow">Menu</div>
-          <h2>Services &amp; prices</h2>
-          <p>Prices may vary with hair length and condition.</p>
+          <div class="eyebrow">Strands of Perfection</div>
+          <h2>Confidence begins with a great hairstyle</h2>
+          <p>We offer a comprehensive range of services designed to cater to every beauty need. Our lead stylist's 15 years of experience ensures you receive top-notch service and the latest techniques in hair and beauty.</p>
         </div>
-        <div class="menu" id="menu-list"></div>
-        <p class="menu-note">“+” means starting price. We'll confirm the final price during your consultation.</p>
+        <div class="menu" id="menu-list" aria-busy="true"></div>
       </div>
     </section>
 
-    <section id="designers" class="alt">
+    <section id="lookbook" class="alt">
       <div class="wrap">
         <div class="section-head">
-          <div class="eyebrow">Stylists</div>
-          <h2>Meet our stylists</h2>
+          <div class="eyebrow">Elevating Beauty</div>
+          <h2>Transformation Witness It in Our Lookbook</h2>
         </div>
-        <div class="designers" id="designer-list"></div>
+        <div class="lookbook">
+          <img src="/images/lookbook/1.jpg" alt="Long blonde layered hair being cut" width="800" height="800" loading="lazy" />
+          <img src="/images/lookbook/2.jpg" alt="Soft blonde balayage waves" width="786" height="787" loading="lazy" />
+          <img src="/images/lookbook/3.jpg" alt="Curling iron styling golden curls" width="800" height="800" loading="lazy" />
+          <img src="/images/lookbook/4.jpg" alt="Long wavy balayage hair" width="540" height="1080" loading="lazy" />
+        </div>
       </div>
     </section>
 
-    <section id="visit">
+    <section id="reviews">
       <div class="wrap">
         <div class="section-head">
-          <div class="eyebrow">Visit</div>
-          <h2>Location &amp; hours</h2>
+          <div class="eyebrow">Client's Testimonials</div>
+          <h2>What Our Clients Say</h2>
+        </div>
+        <div class="reviews">
+          <figure>
+            <blockquote>My friend introduced Michelle's new place. She is amazing hairdresser also an experienced designer who has worked in the Irvine area for more than 20 years. I have gray hairs but I don't want to cover with dark color. She solves that problem really amazing!</blockquote>
+            <figcaption>Alina A</figcaption>
+          </figure>
+          <figure>
+            <blockquote>I am so glad to find Michelle! I have been going to LA/Buena park searching for a hair stylist who can do magic perm and hair cut without damaging your hair and I am very specific with my needs.. so I am so satisfied. I have been royal to this hair salon for 5 ys now.</blockquote>
+            <figcaption>Larissa L</figcaption>
+          </figure>
+          <figure>
+            <blockquote>I've been going to Michelle for some years now, after hopping here and there for a hairdresser that suited my style. I think she is great, never disappointed me so far. I've done haircut and perms with her. She also has a fun, positive spirit.</blockquote>
+            <figcaption>Eli B</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="brands" class="alt brands-section">
+      <div class="wrap">
+        <div class="section-head center">
+          <div class="eyebrow">Products We Use</div>
+          <h2>Brands We Use</h2>
+        </div>
+        <div class="brands">
+          <img src="/images/brands/1.png" alt="Beauty" width="639" height="191" loading="lazy" />
+          <img src="/images/brands/2.png" alt="Aloplex" width="653" height="152" loading="lazy" />
+          <img src="/images/brands/3.png" alt="Amvlon" width="607" height="285" loading="lazy" />
+          <img src="/images/brands/4.png" alt="Amova Cosmetics" width="657" height="168" loading="lazy" />
+          <img src="/images/brands/5.png" alt="Glow" width="626" height="221" loading="lazy" />
+        </div>
+      </div>
+    </section>
+
+    <section id="video">
+      <div class="wrap video-wrap">
+        <div>
+          <div class="eyebrow">A world of beauty</div>
+          <h2 class="section-title">Elevate your locks enhance your confidence</h2>
+          <p>Our dedication to excellence is reflected in our outstanding reviews on Yelp and other platforms. Clients consistently praise our skilled stylists, friendly atmosphere, and top-notch services.</p>
+        </div>
+        <div class="video-frame">
+          <iframe src="https://player.vimeo.com/video/437329908?dnt=1&amp;title=0&amp;byline=0&amp;portrait=0" title="Posh Salon video" loading="lazy"
+            allow="fullscreen; picture-in-picture" allowfullscreen></iframe>
+        </div>
+      </div>
+    </section>
+
+    <section id="visit" class="alt">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow">Book Appointment</div>
+          <h2>Visit us</h2>
         </div>
         <div class="visit">
           <dl class="info-list">
-            <dt>Address</dt><dd data-salon="address"></dd>
-            <dt>Phone</dt><dd><a data-salon="phone" data-tel></a></dd>
-            <dt>Social</dt><dd><a data-salon-href="instagram" target="_blank" rel="noopener">Instagram</a></dd>
+            <dt>Address</dt><dd data-salon="address">6282 Irvine Blvd, Ste 15, Irvine, CA 92620</dd>
+            <dt>Phone</dt><dd><a data-salon="phone" data-tel href="tel:+19099933421">(909) 993-3421</a></dd>
+            <dt>Email</dt><dd><a data-salon="email" data-mailto href="mailto:booking@poshsalon.beauty">booking@poshsalon.beauty</a></dd>
           </dl>
           <div>
             <table class="hours-table" id="hours"></table>
             <div class="map-links">
               <a class="btn sm ghost" data-salon-href="googleMaps" target="_blank" rel="noopener">Google Maps</a>
+              <a class="btn sm ghost" data-salon-href="instagram" target="_blank" rel="noopener">Instagram</a>
               <a class="btn sm ghost" data-salon-href="yelp" target="_blank" rel="noopener">Yelp</a>
             </div>
           </div>
@@ -100,17 +161,18 @@
 
     <section class="cta">
       <div class="wrap">
-        <h2>Book a time that works for you</h2>
-        <p>Pick a service, a stylist and a time — you're done in about a minute.</p>
-        <a class="btn" href="/booking">Book an appointment →</a>
+        <div class="eyebrow">Your style destination</div>
+        <h2>Transforming your look one appointment at a time</h2>
+        <p>We are more than just a beauty salon. We are a community of beauty enthusiasts dedicated to making you look and feel your best. Join us in Irvine for a beauty experience like no other.</p>
+        <a class="btn" href="/booking">Book Your Salon Experience!</a>
       </div>
     </section>
   </main>
 
   <footer>
     <div class="wrap">
-      <span>© <span data-salon="name"></span></span>
-      <span><span data-salon="address"></span> · <a href="/admin">Staff</a></span>
+      <span>© 2026 Posh Salon - All Rights Reserved</span>
+      <span class="footer-links"><a href="/terms">Terms</a><a href="/privacy">Privacy Policy</a><a href="/admin">Staff</a></span>
     </div>
   </footer>
 

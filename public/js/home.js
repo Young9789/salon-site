@@ -3,10 +3,11 @@ import { loadConfig, fillSalon, usd, esc, time12, DAY_NAMES_LONG } from "./commo
 const cfg = await loadConfig();
 fillSalon(cfg.salon);
 
-// 시술 메뉴
+// 시술 메뉴 (카테고리별)
 const groups = {};
 cfg.services.forEach((s) => (groups[s.category] ||= []).push(s));
-document.getElementById("menu-list").innerHTML = Object.entries(groups)
+const menu = document.getElementById("menu-list");
+menu.innerHTML = Object.entries(groups)
   .map(
     ([cat, items]) => `
     <div class="menu-group">
@@ -15,27 +16,16 @@ document.getElementById("menu-list").innerHTML = Object.entries(groups)
         .map(
           (s) => `
         <div class="menu-item">
-          <span class="name">${esc(s.name)}${s.desc ? `<span class="desc">${esc(s.desc)}</span>` : ""}</span>
+          <span class="name">${esc(s.name)}</span>
           <span class="dots"></span>
-          <span class="price">${usd(s.price)}${s.from ? "+" : ""}</span>
+          <span class="price">${usd(s.price)}</span>
         </div>`
         )
         .join("")}
     </div>`
   )
   .join("");
-
-// 디자이너
-document.getElementById("designer-list").innerHTML = cfg.designers
-  .map(
-    (d) => `
-    <div class="designer">
-      <div class="photo" data-label="${esc(d.name)} — photo"></div>
-      <h3>${esc(d.name)}<span>${esc(d.role)}</span></h3>
-      <p>${esc(d.bio)}</p>
-    </div>`
-  )
-  .join("");
+menu.removeAttribute("aria-busy");
 
 // 영업시간 (월요일부터 표시)
 document.getElementById("hours").innerHTML = [1, 2, 3, 4, 5, 6, 0]

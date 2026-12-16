@@ -4,40 +4,121 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex" />
-  <title>Bookings · Posh Salon</title>
+  <title>Staff · Posh Salon</title>
+  <link rel="icon" href="/images/favicon-32.jpg" sizes="32x32" />
   <link rel="stylesheet" href="/css/style.css" />
 </head>
-<body>
+<body class="admin">
   <header class="site-header">
     <div class="wrap">
-      <a class="logo" href="/">Posh Salon<small>BOOKINGS</small></a>
-      <nav class="nav"><button class="btn sm ghost" id="logout" hidden>Log out</button></nav>
+      <a class="logo" href="/"><img src="/images/logo.png" alt="Posh Salon" width="1002" height="218" /></a>
+      <nav class="nav admin-tabs" id="tabs" hidden aria-label="Admin">
+        <button type="button" class="tab" data-tab="bookings" aria-selected="true">Bookings</button>
+        <button type="button" class="tab" data-tab="menu" aria-selected="false">Menu &amp; prices</button>
+      </nav>
+      <button class="btn sm ghost header-book" id="logout" type="button" hidden>Log out</button>
     </div>
   </header>
 
   <main class="admin-page">
     <div class="wrap">
-      <form class="login-card" id="login">
+      <p class="checking" id="checking">Loading…</p>
+
+      <form class="login-card" id="login" hidden>
         <h1>Staff login</h1>
+        <p class="notice" id="login-notice" hidden></p>
         <label class="field"><span>Password</span><input type="password" name="pw" autocomplete="current-password" required /></label>
         <button class="btn" type="submit">Log in</button>
-        <p class="error" id="login-error"></p>
+        <p class="error" id="login-error" role="alert"></p>
       </form>
 
-      <div id="dashboard" hidden>
+      <!-- ── 예약 ── -->
+      <section id="tab-bookings" class="admin-section" hidden>
         <div class="admin-bar">
           <h1>Bookings</h1>
-          <button class="btn sm ghost" data-range="today">Today</button>
-          <button class="btn sm ghost" data-range="tomorrow">Tomorrow</button>
-          <button class="btn sm ghost" data-range="week">7 days</button>
-          <input type="date" id="from" aria-label="From" /> – <input type="date" id="to" aria-label="To" />
-          <button class="btn sm" id="refresh">Show</button>
+          <button class="btn sm ghost" data-range="today" type="button">Today</button>
+          <button class="btn sm ghost" data-range="tomorrow" type="button">Tomorrow</button>
+          <button class="btn sm ghost" data-range="week" type="button">7 days</button>
+          <span class="range"><input type="date" id="from" aria-label="From" /> – <input type="date" id="to" aria-label="To" /></span>
+          <button class="btn sm" id="refresh" type="button">Show</button>
         </div>
+        <div class="admin-actions">
+          <button class="btn sm" id="new-booking" type="button">+ Phone booking</button>
+          <button class="btn sm ghost" id="new-block" type="button">Block time</button>
+        </div>
+        <p class="banner" id="bk-banner" role="status" hidden></p>
         <div class="stats" id="stats"></div>
         <div id="list"></div>
-      </div>
+      </section>
+
+      <!-- ── 메뉴 ── -->
+      <section id="tab-menu" class="admin-section" hidden>
+        <div class="admin-bar"><h1>Menu &amp; prices</h1></div>
+        <p class="hint-text">Changes show on the website right away. Leave <b>Minutes</b> empty for services customers must call to book.
+          Existing bookings keep their original service name and time.</p>
+        <form class="svc-add" id="svc-add">
+          <input name="category" list="categories" placeholder="Category" aria-label="Category" required />
+          <input name="name" placeholder="Service name" aria-label="Service name" required />
+          <input name="price" type="number" min="0" step="1" placeholder="Price $" aria-label="Price in dollars" required />
+          <input name="duration" type="number" min="5" step="5" placeholder="Minutes" aria-label="Minutes" />
+          <button class="btn sm" type="submit">Add service</button>
+        </form>
+        <datalist id="categories"></datalist>
+        <p class="banner" id="svc-banner" role="status" hidden></p>
+        <div id="svc-list"></div>
+      </section>
     </div>
   </main>
+
+  <!-- 전화 예약 -->
+  <dialog id="dlg-booking" class="dlg">
+    <form method="dialog" id="form-booking">
+      <h2>New phone booking</h2>
+      <label class="field"><span>Customer name</span><input name="name" maxlength="50" required /></label>
+      <label class="field"><span>Phone</span><input name="phone" type="tel" placeholder="(909) 555-0123" required /></label>
+      <label class="field"><span>Email <small class="field-note">(optional — sends a confirmation)</small></span><input name="email" type="email" /></label>
+      <label class="field"><span>Service</span><select name="service" required></select></label>
+      <div class="field-row">
+        <label class="field"><span>Date</span><input name="date" type="date" required /></label>
+        <label class="field"><span>Time</span><input name="time" type="time" step="300" required /></label>
+        <label class="field"><span>Minutes</span><input name="duration" type="number" min="5" step="5" required /></label>
+      </div>
+      <label class="field"><span>Notes <small class="field-note">(optional)</small></span><textarea name="memo" maxlength="300"></textarea></label>
+      <p class="error" role="alert"></p>
+      <div class="dlg-actions"><button class="btn sm ghost" value="cancel" formnovalidate type="submit">Cancel</button><button class="btn sm" value="save" type="submit">Save booking</button></div>
+    </form>
+  </dialog>
+
+  <!-- 시간 변경 -->
+  <dialog id="dlg-move" class="dlg">
+    <form method="dialog" id="form-move">
+      <h2>Change time</h2>
+      <p class="dlg-sub" id="move-who"></p>
+      <div class="field-row">
+        <label class="field"><span>Date</span><input name="date" type="date" required /></label>
+        <label class="field"><span>Time</span><input name="time" type="time" step="300" required /></label>
+      </div>
+      <p class="error" role="alert"></p>
+      <div class="dlg-actions"><button class="btn sm ghost" value="cancel" formnovalidate type="submit">Cancel</button><button class="btn sm" value="save" type="submit">Save new time</button></div>
+    </form>
+  </dialog>
+
+  <!-- 시간 막기 -->
+  <dialog id="dlg-block" class="dlg">
+    <form method="dialog" id="form-block">
+      <h2>Block time</h2>
+      <p class="dlg-sub">Customers can't book online during blocked time. Existing bookings are not affected.</p>
+      <label class="field"><span>Date</span><input name="date" type="date" required /></label>
+      <label class="agree"><input type="checkbox" name="allDay" /> <span>Whole day</span></label>
+      <div class="field-row" id="block-times">
+        <label class="field"><span>From</span><input name="start" type="time" step="300" /></label>
+        <label class="field"><span>To</span><input name="end" type="time" step="300" /></label>
+      </div>
+      <label class="field"><span>Reason <small class="field-note">(optional, staff only)</small></span><input name="reason" maxlength="100" placeholder="e.g. Lunch, appointment" /></label>
+      <p class="error" role="alert"></p>
+      <div class="dlg-actions"><button class="btn sm ghost" value="cancel" formnovalidate type="submit">Cancel</button><button class="btn sm" value="save" type="submit">Block</button></div>
+    </form>
+  </dialog>
 
   <script src="/js/admin.js" type="module"></script>
 </body>

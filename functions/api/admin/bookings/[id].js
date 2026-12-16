@@ -1,20 +1,50 @@
-import { json, isAdmin } from "../../../_lib/util.js";
+import { json, readJson, toMin, isHHMM, isValidDate, noConflictSql } from "../../../_lib/util.js";
+import { mailEnabled, mailBookingRescheduled, mailBookingCancelled } from "../../../_lib/mail.js";
 
 const STATUSES = ["confirmed", "done", "noshow", "cancelled"];
 
-// PATCH /api/admin/bookings/:id  { status }  — 예약 상태 변경 (완료 · 노쇼 · 취소)
-export async function onRequestPatch({ request, env, params }) {
-  if (!(await isAdmin(request, env))) return json({ error: "Incorrect password." }, 401);
+// PATCH /api/admin/bookings/:id
+//   { status }        — 상태 변경 (예약확정 · 방문완료 · 노쇼 · 취소)
+//   { date, time }    — 시간 변경 (시술 시간 길이는 그대로)
+export async function onRequestPatch({ request, env, params, waitUntil }) {
+  const body = await readJson(request);
+  if (!body) return json({ error: "Invalid request." }, 400);
+  const id = Number(params.id);
+  const b = await env.DB.prepare("SELECT * FROM bookings WHERE id = ?").bind(id).first();
+  if (!b) return json({ error: "Booking not found." }, 404);
 
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    return json({ error: "Invalid request." }, 400);
+  // ── 시간 변경 ──
+  if (body.date !== undefined || body.time !== undefined) {
+    const date = String(body.date || "");
+    const time = String(body.time || "");
+    if (!isValidDate(date)) return json({ error: "Please choose a date." }, 400);
+    if (!isHHMM(time)) return json({ error: "Please choose a time." }, 400);
+    if (b.status === "cancelled") return json({ error: "This booking is cancelled. Restore it first." }, 400);
+    const start = toMin(time);
+    const end = start + (b.end_min - b.start_min);
+    if (end > 24 * 60) return json({ error: "The appointment must end by midnight." }, 400);
+
+    const res = await env.DB.prepare(`UPDATE bookings SET date = ?1, start_min = ?2, end_min = ?3 WHERE id = ?4 AND ${noConflictSql(1, 2, 3, 4)}`)
+      .bind(date, start, end, id)
+      .run();
+    if (res.meta.changes !== 1) return json({ error: "That time overlaps another booking or a blocked time." }, 409);
+    if (b.email) waitUntil(mailBookingRescheduled(env, { ...b, date, start_min: start, end_min: end }));
+    return json({ ok: true, emailed: !!b.email && mailEnabled(env) });
   }
-  if (!STATUSES.includes(body.status)) return json({ error: "Invalid status." }, 400);
 
-  const res = await env.DB.prepare("UPDATE bookings SET status = ? WHERE id = ?").bind(body.status, Number(params.id)).run();
-  if (res.meta.changes !== 1) return json({ error: "Booking not found." }, 404);
-  return json({ ok: true });
+  // ── 상태 변경 ──
+  if (!STATUSES.includes(body.status)) return json({ error: "Invalid status." }, 400);
+  let res;
+  if (b.status === "cancelled" && body.status !== "cancelled") {
+    // 취소된 예약을 되살릴 때는 그사이 다른 예약이 들어왔는지 확인
+    res = await env.DB.prepare(`UPDATE bookings SET status = ?5 WHERE id = ?4 AND ${noConflictSql(1, 2, 3, 4)}`)
+      .bind(b.date, b.start_min, b.end_min, id, body.status)
+      .run();
+    if (res.meta.changes !== 1) return json({ error: "Can't restore: that time is now taken by another booking or blocked." }, 409);
+  } else {
+    await env.DB.prepare("UPDATE bookings SET status = ? WHERE id = ?").bind(body.status, id).run();
+  }
+  const emailed = body.status === "cancelled" && b.status !== "cancelled" && !!b.email;
+  if (emailed) waitUntil(mailBookingCancelled(env, b));
+  return json({ ok: true, emailed: emailed && mailEnabled(env) });
 }
