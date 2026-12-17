@@ -115,7 +115,7 @@ $("dates").addEventListener("click", (e) => {
 });
 
 // ── 3. 시간 ──
-async function loadSlots() {
+async function loadSlots(notice = "") {
   state.time = null;
   unlock("step-info", false);
   render();
@@ -127,9 +127,10 @@ async function loadSlots() {
     const data = await res.json();
     if (req !== slotRequest) return; // 더 최근 요청이 있으면 무시
     if (!res.ok) throw new Error(data.error);
-    $("times").innerHTML = data.slots.length
+    const banner = notice ? `<p class="slot-notice" role="alert">${esc(notice)}</p>` : "";
+    $("times").innerHTML = banner + (data.slots.length
       ? data.slots.map((s) => `<button type="button" class="time-btn" aria-pressed="false" data-time="${s.time}">${time12(s.time)}</button>`).join("")
-      : `<p class="empty">No times available on this day. Please try another date.</p>`;
+      : `<p class="empty">No times available on this day. Please try another date.</p>`);
   } catch {
     if (req !== slotRequest) return;
     $("times").innerHTML = `<p class="empty">Couldn't load available times. Please try again in a moment, or call us at <a href="${telHref(cfg.salon.phone)}">${esc(cfg.salon.phone)}</a>.</p>`;
@@ -197,8 +198,14 @@ form.addEventListener("submit", async (e) => {
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      err.textContent = data.error || "Booking failed. Please try again.";
-      if (res.status === 409) loadSlots();
+      const msg = data.error || "Booking failed. Please try again.";
+      if (res.status === 409) {
+        // 그 사이 다른 예약이 들어온 경우: 시간 목록을 새로 불러오고, 시간 단계로 이동해 다시 고르게 함
+        // (loadSlots가 render()로 에러 문구를 지우므로 먼저 호출한 뒤 문구를 설정)
+        loadSlots(msg);
+        $("step-time").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      err.textContent = msg;
       return;
     }
     showDone(data.booking);

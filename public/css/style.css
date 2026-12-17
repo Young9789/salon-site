@@ -207,6 +207,10 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 .time-btn { height: 44px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font: 600 15px var(--sans); color: inherit; cursor: pointer; font-variant-numeric: tabular-nums; }
 .time-btn:hover { border-color: var(--ink); }
 .time-btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.slot-notice {
+  grid-column: 1 / -1; margin: 0 0 4px; padding: 10px 14px; border-radius: 10px;
+  background: #f8e5e1; color: var(--danger); font-size: 14px; font-weight: 500;
+}
 .empty { color: var(--ink-2); font-size: 14px; padding: 12px 0; }
 
 .field { display: block; margin-bottom: 14px; }
