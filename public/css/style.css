@@ -176,8 +176,27 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 .choice[aria-pressed="true"] { border-color: var(--ink); background: #fff; box-shadow: inset 0 0 0 1px var(--ink); }
 .choice .t { font-weight: 600; display: block; }
 .choice .s { font-size: 13px; color: var(--ink-2); display: block; margin-top: 2px; }
-.cat-label { grid-column: 1 / -1; font-size: 13px; font-weight: 600; color: var(--accent); margin-top: 8px; }
-.cat-label:first-child { margin-top: 0; }
+/* 시술 카테고리 아코디언 */
+#services.choice-grid { display: block; }
+.pick-cat { border-bottom: 1px solid var(--line); }
+.pick-cat:first-child { border-top: 1px solid var(--line); }
+.pick-head {
+  width: 100%; display: flex; align-items: center; gap: 12px; padding: 16px 4px; background: none; border: 0;
+  font: inherit; color: inherit; cursor: pointer; text-align: left;
+}
+.pick-name { font-weight: 600; font-size: 16px; }
+.pick-meta { margin-left: auto; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.pick-picked { font-size: 13px; color: var(--accent); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
+.pick-count { font-size: 12px; color: var(--ink-2); background: var(--bg); border-radius: 999px; padding: 2px 9px; }
+.pick-chev { width: 9px; height: 9px; border-right: 1.5px solid var(--ink-2); border-bottom: 1.5px solid var(--ink-2); transform: rotate(45deg) translate(-2px, -2px); transition: transform .3s; flex: none; margin: 0 4px 0 2px; }
+.pick-cat.open .pick-chev { transform: rotate(-135deg) translate(-2px, -2px); }
+.pick-head:hover .pick-name { color: var(--accent); }
+.pick-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s cubic-bezier(.2,.7,.2,1); }
+.pick-cat.open .pick-panel { grid-template-rows: 1fr; }
+.pick-panel-inner { overflow: hidden; min-height: 0; }
+.pick-panel-inner .choice-grid { padding: 2px 2px 18px; opacity: 0; transform: translateY(-6px); transition: opacity .3s, transform .3s, visibility .3s; visibility: hidden; }
+.pick-cat.open .pick-panel-inner .choice-grid { opacity: 1; transform: none; visibility: visible; }
+@media (max-width: 520px) { .pick-picked { max-width: 130px; } }
 
 .dates { max-width: 420px; }
 .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
@@ -360,14 +379,14 @@ details.terms p { margin: 6px 0 0; }
 .svc-add input, .svc-row input:not([type=checkbox]) { height: 38px; border: 1.5px solid var(--line); border-radius: 8px; padding: 0 10px; font: 14px var(--sans); background: #fff; color: var(--ink); min-width: 0; width: 100%; }
 .svc-cat { font-family: var(--serif); font-size: 22px; font-weight: 600; margin: 24px 0 8px; }
 .svc-table { display: grid; gap: 6px; }
-.svc-row { display: grid; grid-template-columns: 1.6fr 1fr 96px 80px auto auto auto auto; gap: 8px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+.svc-row { display: grid; grid-template-columns: 1fr 1.6fr 96px 80px auto auto auto auto; gap: 8px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
 .svc-row.hidden-svc { opacity: .55; }
 .svc-row .money { display: flex; align-items: center; gap: 4px; color: var(--ink-2); }
 .svc-row .chk { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--ink-2); white-space: nowrap; }
 @media (max-width: 900px) {
   .svc-add { grid-template-columns: 1fr 1fr; }
   .svc-row { grid-template-columns: 1fr 1fr; }
-  .svc-row input[name=name] { grid-column: 1 / -1; }
+  .svc-row input[name=category], .svc-row input[name=name] { grid-column: 1 / -1; }
 }
 
 .admin-section { padding: 0; }

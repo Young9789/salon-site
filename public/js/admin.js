@@ -362,8 +362,8 @@ function renderServices() {
         .map(
           (s) => `
         <form class="svc-row ${s.active ? "" : "hidden-svc"}" data-id="${esc(s.id)}">
-          <input name="name" value="${esc(s.name)}" aria-label="Service name" required />
           <input name="category" value="${esc(s.category)}" list="categories" aria-label="Category" required />
+          <input name="name" value="${esc(s.name)}" aria-label="Service name" required />
           <label class="money">$<input name="price" type="number" min="0" step="1" value="${s.price}" aria-label="Price" required /></label>
           <input name="duration" type="number" min="5" step="5" value="${s.duration ?? ""}" placeholder="call" aria-label="Minutes" />
           <label class="chk" title="Price or time still being confirmed (staff only)"><input type="checkbox" name="pending" ${s.pending ? "checked" : ""} /> To confirm</label>

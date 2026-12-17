@@ -197,17 +197,40 @@ body.lb-open { overflow: hidden; }
 .lux-footer #hours p { margin: 0 0 12px; }
 
 /* About 페이지 */
-.lux-page-head { background: #000; color: #fff; padding: 110px 0 90px; }
-.lux-page-head .lux-h { color: #fff; }
-.lux-about { display: grid; grid-template-columns: 5fr 6fr; gap: 70px; align-items: center; padding: 120px 0; }
-.lux-about img { width: 100%; display: block; aspect-ratio: 4 / 5; object-fit: cover; }
-.lux-about p { margin: 24px 0 0; }
-.lux-about .lux-btn { margin-top: 40px; }
-.lux-reviews { background: var(--lux-light); padding: 120px 0; }
-.lux-review-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; margin-top: 60px; }
-.lux-review-grid figure { margin: 0; background: #fff; padding: 40px 34px; }
-.lux-review-grid blockquote { margin: 0; font-size: 17px; }
-.lux-review-grid figcaption { margin-top: 24px; font: italic 600 18px var(--lux-script); color: var(--lux-tan); }
+.lux-banner { background: #222 center / cover no-repeat; height: 365px; display: flex; align-items: center; }
+.lux-banner .lux-wrap { width: calc(100% - 170px); }
+.lux-banner .lux-h { color: #fff; }
+.lux-welcome { display: grid; grid-template-columns: 1fr 1fr; background: var(--lux-light); padding: 110px 0 160px; align-items: start; }
+.lux-welcome-text { padding: 0 clamp(24px, 20%, 128px); max-width: 640px; justify-self: end; width: 100%; }
+.lux-welcome-text > p:not(.lux-eyebrow) { margin: 36px 0 0; font-size: 20px; line-height: 1.5; }
+.lux-welcome-text .lux-btn { margin-top: 40px; }
+.lux-welcome-imgs { display: grid; grid-template-columns: 300px 300px; gap: 40px; margin-top: 50px; }
+.lux-welcome-imgs img { width: 100%; height: 450px; object-fit: cover; display: block; }
+.lux-testimonials { padding: 150px 0 160px; width: min(1400px, 100% - 80px); }
+.lux-quote-grid { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 80px; }
+.lux-quote-grid figure { margin: 0; border-left: 1px solid #ddd; padding: 0 48px 0 48px; position: relative; display: flex; flex-direction: column; }
+.lux-quote-grid figure::before {
+  content: "\201C"; display: block; font: 600 110px/0.8 var(--lux-script); margin-left: -6px; color: var(--lux-tan); height: 56px; margin-bottom: 18px; opacity: .9;
+}
+.lux-quote-grid blockquote { margin: 0; font-size: 20px; line-height: 1.6; color: var(--lux-text); flex: 1; }
+.lux-quote-grid figcaption { margin-top: 30px; font: 600 22px var(--lux-sans); text-transform: uppercase; color: #000; }
+.lux-stars { display: block; margin-top: 12px; color: var(--lux-tan); letter-spacing: 4px; font-size: 16px; }
+.lux-strands { background: #333 center / cover no-repeat; padding: 0 0 0 10px; }
+.lux-strands-box { background: #000; width: 526px; max-width: 100%; padding: 110px 100px; color: #a8a8a8; }
+.lux-strands-box .lux-h { color: #fff; font-size: 40px; }
+.lux-strands-box > p:not(.lux-eyebrow) { margin: 36px 0 0; }
+.lux-strands-box .lux-btn { margin-top: 40px; }
+.lux-strands + .lux-brands { margin-top: 100px; }
+.lux-open { position: relative; padding: 150px 0 300px; }
+.lux-open-bg { position: absolute; inset: 300px 0 0; background: #333 center / cover no-repeat; }
+.lux-open-box { position: relative; z-index: 1; background: #000; width: 583px; max-width: calc(100% - 40px); margin: 0 0 0 70px; padding: 85px 40px 80px; text-align: center; color: #a8a8a8; }
+.lux-open-box .lux-h { color: #fff; }
+.lux-open-time { display: flex; justify-content: center; align-items: baseline; gap: 6px; margin: 50px 0 20px; color: #fff; }
+.lux-open-time b { font: 600 30px var(--lux-sans); }
+.lux-open-time small { font-size: 18px; color: #a8a8a8; align-self: flex-start; margin-right: 30px; }
+.lux-open-time span { margin-right: 36px; }
+.lux-open-days { text-transform: uppercase; line-height: 2.1; margin: 0; }
+.lux-open-box .lux-btn { margin-top: 50px; }
 
 .lux .floating-book { background: var(--lux-tan); color: #000 !important; border-radius: 0; text-transform: uppercase; letter-spacing: 2px; font-family: var(--lux-sans); }
 
@@ -273,9 +296,28 @@ body.lb-open { overflow: hidden; }
   .lux-footer-cols { grid-template-columns: 1fr; gap: 36px; padding-bottom: 50px; }
   .lux-footer-bottom { flex-direction: column; padding-bottom: 100px; }
   .lux-footer-links { gap: 10px 24px; }
-  .lux-page-head { padding: 70px 0 60px; }
-  .lux-about { grid-template-columns: 1fr; gap: 36px; padding: 70px 0; }
-  .lux-about img { max-width: 440px; }
-  .lux-reviews { padding: 70px 0; }
-  .lux-review-grid { grid-template-columns: 1fr; margin-top: 36px; }
+  .lux-banner { height: 220px; }
+  .lux-banner .lux-wrap { width: calc(100% - 40px); }
+  .lux-welcome { grid-template-columns: 1fr; padding: 70px 0; }
+  .lux-welcome-text { padding: 0 20px; max-width: none; }
+  .lux-welcome-text > p:not(.lux-eyebrow) { font-size: 17px; margin-top: 24px; }
+  .lux-welcome-imgs { grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 20px; margin-top: 40px; }
+  .lux-welcome-imgs img { height: auto; aspect-ratio: 2 / 3; }
+  .lux-testimonials { padding: 80px 0; }
+  .lux-quote-grid { grid-template-columns: 1fr; gap: 40px; margin-top: 40px; }
+  .lux-testimonials { width: calc(100% - 40px); }
+  .lux-quote-grid figure { padding: 0 0 0 24px; }
+  .lux-quote-grid figure::before { font-size: 80px; height: 40px; margin-bottom: 12px; }
+  .lux-quote-grid blockquote { font-size: 18px; }
+  .lux-quote-grid figcaption { font-size: 18px; margin-top: 16px; }
+  .lux-strands { padding: 240px 0 0; }
+  .lux-strands-box { width: 100%; padding: 60px 20px; }
+  .lux-strands-box .lux-h { font-size: 30px; }
+  .lux-open { padding: 0; }
+  .lux-strands + .lux-brands { margin-top: 0; }
+  .lux-open-bg { position: static; height: 220px; }
+  .lux-open-box { width: 100%; max-width: none; margin: 0; padding: 60px 20px; }
+  .lux-open-time b { font-size: 26px; }
+  .lux-open-time small { margin-right: 14px; }
+  .lux-open-time span { margin-right: 16px; }
 }

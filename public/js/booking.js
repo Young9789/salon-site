@@ -31,25 +31,62 @@ const addDays = (d, n) => {
   return x.toISOString().slice(0, 10);
 };
 
-// ── 1. 시술 ── (소요 시간이 정해지지 않은 시술은 전화 예약만)
-let lastCat = null;
-$("services").innerHTML = cfg.services
-  .map((s) => {
-    const head = s.category !== lastCat ? `<div class="cat-label">${esc(s.category)}</div>` : "";
-    lastCat = s.category;
-    const bookable = !!s.duration;
-    return `${head}<button type="button" class="choice" aria-pressed="false" data-id="${esc(s.id)}" ${bookable ? "" : "disabled"}>
-      <span class="t">${esc(s.name)}</span>
-      <span class="s">${usd(s.price)} · ${bookable ? `about ${fmtDuration(s.duration)}` : "call to book"}</span>
-    </button>`;
-  })
+// ── 1. 시술 ── 카테고리를 누르면 펼쳐지는 아코디언 (한 번에 하나만 열림)
+// 소요 시간이 정해지지 않은 시술은 전화 예약만
+const groups = [];
+cfg.services.forEach((s) => {
+  let g = groups.find((x) => x.cat === s.category);
+  if (!g) groups.push((g = { cat: s.category, items: [] }));
+  g.items.push(s);
+});
+$("services").innerHTML = groups
+  .map((g, i) => `
+    <div class="pick-cat">
+      <button type="button" class="pick-head" aria-expanded="false" aria-controls="svc-panel-${i}">
+        <span class="pick-name">${esc(g.cat)}</span>
+        <span class="pick-meta"><span class="pick-picked"></span><span class="pick-count">${g.items.length}</span></span>
+        <span class="pick-chev" aria-hidden="true"></span>
+      </button>
+      <div class="pick-panel" id="svc-panel-${i}" role="region">
+        <div class="pick-panel-inner"><div class="choice-grid">
+          ${g.items
+            .map((s) => {
+              const bookable = !!s.duration;
+              return `<button type="button" class="choice" aria-pressed="false" data-id="${esc(s.id)}" ${bookable ? "" : "disabled"}>
+                <span class="t">${esc(s.name)}</span>
+                <span class="s">${usd(s.price)} · ${bookable ? `about ${fmtDuration(s.duration)}` : "call to book"}</span>
+              </button>`;
+            })
+            .join("")}
+        </div></div>
+      </div>
+    </div>`)
   .join("");
 
+const toggleCat = (cat, open) => {
+  cat.classList.toggle("open", open);
+  cat.querySelector(".pick-head").setAttribute("aria-expanded", String(open));
+};
+
 $("services").addEventListener("click", (e) => {
+  const head = e.target.closest(".pick-head");
+  if (head) {
+    const cat = head.parentElement;
+    const willOpen = !cat.classList.contains("open");
+    $("services").querySelectorAll(".pick-cat.open").forEach((c) => c !== cat && toggleCat(c, false));
+    toggleCat(cat, willOpen);
+    return;
+  }
   const btn = e.target.closest(".choice");
   if (!btn || btn.disabled) return;
   press($("services"), btn);
   state.service = cfg.services.find((s) => s.id === btn.dataset.id);
+  // 선택한 시술을 카테고리 머리글에 표시 (접혀 있어도 보이도록)
+  $("services").querySelectorAll(".pick-cat").forEach((c) => {
+    const picked = c.contains(btn);
+    c.classList.toggle("has-pick", picked);
+    c.querySelector(".pick-picked").textContent = picked ? state.service.name : "";
+  });
   unlock("step-date");
   if (state.date) loadSlots();
   else scrollTo("step-date");
