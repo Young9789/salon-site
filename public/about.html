@@ -35,7 +35,7 @@
       <div class="lux-welcome-text">
         <p class="lux-eyebrow">Welcome to</p>
         <h2 class="lux-h">Posh Salon</h2>
-        <p>Welcome to Posh Salon, Irvine's premier beauty shop and salon, where your transformation is our passion. With over 15 years of expert experience, our dedicated team of stylists is committed to delivering unparalleled beauty services tailored to your unique style and preferences. Located in the heart of Irvine, we are proud to be your go-to destination for all your beauty needs, consistently earning the highest reviews on Yelp for our exceptional service and expertise.</p>
+        <p data-text="aboutWelcome">Welcome to Posh Salon, Irvine's premier beauty shop and salon, where your transformation is our passion. With over 15 years of expert experience, our dedicated team of stylists is committed to delivering unparalleled beauty services tailored to your unique style and preferences. Located in the heart of Irvine, we are proud to be your go-to destination for all your beauty needs, consistently earning the highest reviews on Yelp for our exceptional service and expertise.</p>
         <a class="lux-btn" href="/booking">Book Now !</a>
       </div>
       <div class="lux-welcome-imgs">
@@ -45,10 +45,10 @@
     </section>
 
     <!-- 고객 후기 -->
-    <section class="lux-testimonials lux-wrap">
+    <section class="lux-testimonials lux-wrap" data-hide-empty="reviews">
       <p class="lux-eyebrow">What Our Clients Says</p>
       <h2 class="lux-h">Client's Testimonials</h2>
-      <div class="lux-quote-grid">
+      <div class="lux-quote-grid" data-list="reviews">
         <figure>
           <blockquote>I've been going to Michelle for some years now, after hopping here and there for a hairdresser that suited my style. I think she is great, never disappointed me so far. I've done haircut and perms with her. She also has a fun, positive spirit.</blockquote>
           <figcaption>Eli B</figcaption>
@@ -65,6 +65,11 @@
           <span class="lux-stars" aria-label="5 out of 5 stars">★★★★★</span>
         </figure>
       </div>
+      <div class="lux-quote-nav" id="quote-nav" hidden>
+        <button type="button" class="lux-quote-arrow" id="quote-prev" aria-label="Previous reviews">‹</button>
+        <div class="lux-quote-dots" id="quote-dots" role="tablist" aria-label="Reviews"></div>
+        <button type="button" class="lux-quote-arrow" id="quote-next" aria-label="Next reviews">›</button>
+      </div>
     </section>
 
     <!-- Strands of Perfection -->
@@ -72,7 +77,7 @@
       <div class="lux-strands-box">
         <p class="lux-eyebrow">Strands of Perfection</p>
         <h2 class="lux-h">Confidence begins with a great hairstyle</h2>
-        <p>We offer a comprehensive range of services designed to cater to every beauty need. Our lead stylist's 15 years of experience ensures you receive top-notch service and the latest techniques in hair and beauty.</p>
+        <p data-text="aboutStrands">We offer a comprehensive range of services designed to cater to every beauty need. Our lead stylist's 15 years of experience ensures you receive top-notch service and the latest techniques in hair and beauty.</p>
         <a class="lux-btn" href="/booking">Book Your Visit</a>
       </div>
     </section>
@@ -97,8 +102,10 @@
       <div class="lux-open-box">
         <p class="lux-eyebrow">We're Open</p>
         <h2 class="lux-h">Opening Hours</h2>
-        <p class="lux-open-time"><b>9:00</b><small>AM</small><span>-</span><b>06:00</b><small>PM</small></p>
-        <p class="lux-open-days">Monday - Saturday<br />Sunday - Closed</p>
+        <div data-hours-box>
+          <p class="lux-open-time"><b>9:00</b><small>AM</small><span>-</span><b>06:00</b><small>PM</small></p>
+          <p class="lux-open-days">Monday - Saturday<br />Sunday - Closed</p>
+        </div>
         <a class="lux-btn" href="/booking">Book Your Visit</a>
       </div>
       <div class="lux-open-bg" data-slot-bg="about.hours" style="background-image:url(/images/about/hours-bg.jpg)"></div>
@@ -109,18 +116,21 @@
     <div class="lux-wrap lux-footer-cols">
       <div>
         <h3>Book Appointment</h3>
-        <p>6282 Irvine Blvd, Ste 15, Irvine, CA 92620</p>
-        <p><a class="lux-footer-phone" href="tel:+19099933421">(909) 993-3421</a></p>
-        <p><a href="mailto:booking@poshsalon.beauty">booking@poshsalon.beauty</a></p>
+        <p data-salon="address">6282 Irvine Blvd, Ste 15, Irvine, CA 92620</p>
+        <p><a class="lux-footer-phone" data-salon="phone" data-tel href="tel:+19099933421">(909) 993-3421</a></p>
+        <p><a data-salon="email" data-mailto href="mailto:booking@poshsalon.beauty">booking@poshsalon.beauty</a></p>
       </div>
       <div>
         <h3>Opening Hours</h3>
-        <p>Monday - Saturday<br />09:00 AM - 06:00 PM</p>
-        <p>Sunday Closed</p>
+        <div id="hours" data-hours></div>
       </div>
       <div>
         <h3>Find Us</h3>
-        <p class="lux-footer-links"><a href="/#menu">Services &amp; Prices</a><a href="/booking">Book Online</a></p>
+        <p class="lux-social">
+          <a data-salon-href="googleMaps" target="_blank" rel="noopener" aria-label="Google Maps" title="Google Maps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a>
+          <a data-salon-href="instagram" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor"/></svg></a>
+          <a data-salon-href="yelp" target="_blank" rel="noopener" aria-label="Yelp" title="Yelp"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><path d="M12 11.2c-.5 0-.9-.3-1-.8L9.3 3.6c-.1-.6.3-1.1.9-1.2 1-.2 2.6-.3 3.6-.1.6.1 1 .7.9 1.3l-1.6 6.8c-.1.5-.6.8-1.1.8Z" transform="rotate(0 12 13.2)"/><path d="M12 11.2c-.5 0-.9-.3-1-.8L9.3 3.6c-.1-.6.3-1.1.9-1.2 1-.2 2.6-.3 3.6-.1.6.1 1 .7.9 1.3l-1.6 6.8c-.1.5-.6.8-1.1.8Z" transform="rotate(72 12 13.2)"/><path d="M12 11.2c-.5 0-.9-.3-1-.8L9.3 3.6c-.1-.6.3-1.1.9-1.2 1-.2 2.6-.3 3.6-.1.6.1 1 .7.9 1.3l-1.6 6.8c-.1.5-.6.8-1.1.8Z" transform="rotate(144 12 13.2)"/><path d="M12 11.2c-.5 0-.9-.3-1-.8L9.3 3.6c-.1-.6.3-1.1.9-1.2 1-.2 2.6-.3 3.6-.1.6.1 1 .7.9 1.3l-1.6 6.8c-.1.5-.6.8-1.1.8Z" transform="rotate(216 12 13.2)"/><path d="M12 11.2c-.5 0-.9-.3-1-.8L9.3 3.6c-.1-.6.3-1.1.9-1.2 1-.2 2.6-.3 3.6-.1.6.1 1 .7.9 1.3l-1.6 6.8c-.1.5-.6.8-1.1.8Z" transform="rotate(288 12 13.2)"/></g></svg></a>
+        </p>
       </div>
     </div>
     <div class="lux-wrap lux-footer-bottom">
@@ -130,5 +140,6 @@
   </footer>
 
   <a class="btn floating-book" href="/booking">Book online</a>
+  <script src="/js/about.js" type="module"></script>
 </body>
 </html>

@@ -1,14 +1,14 @@
 import { json, readJson } from "../../_lib/util.js";
-import { clientIp, lockedFor, recordFailure, clearFailures, checkPassword, createSession } from "../../_lib/auth.js";
+import { clientIp, lockedFor, recordFailure, clearFailures, checkPassword, createSession, passwordConfigured } from "../../_lib/auth.js";
 
 // POST /api/admin/login  { password }
 // 성공: 세션 쿠키 발급. 실패가 계속되면 일정 시간 로그인 차단
 export async function onRequestPost({ request, env }) {
-  if (!env.ADMIN_PASSWORD) return json({ error: "Admin password is not set up on the server." }, 503);
   const body = await readJson(request);
   if (!body) return json({ error: "Invalid request." }, 400);
 
   try {
+    if (!(await passwordConfigured(env))) return json({ error: "Admin password is not set up on the server." }, 503);
     const ip = clientIp(request);
     const wait = await lockedFor(env.DB, ip);
     if (wait) {

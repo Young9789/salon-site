@@ -1,4 +1,4 @@
-import { loadConfig, fillSalon, usd, esc, time12 } from "./common.js";
+import { loadConfig, fillSalon, usd, esc, hoursHtml } from "./common.js";
 
 // 다이얼로그를 애니메이션과 함께 닫기 (Esc 키 포함)
 const closeAnimated = (dlg) => {
@@ -128,21 +128,5 @@ menu.innerHTML = Object.entries(groups)
   .join("");
 menu.removeAttribute("aria-busy");
 
-// 영업시간: 같은 시간대의 연속된 요일을 묶어 표시 (예: Monday - Saturday)
-const LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const order = [1, 2, 3, 4, 5, 6, 0];
-const key = (i) => (cfg.hours[i] ? `${cfg.hours[i].open}-${cfg.hours[i].close}` : "closed");
-const runs = [];
-order.forEach((i) => {
-  const last = runs[runs.length - 1];
-  if (last && last.key === key(i)) last.days.push(i);
-  else runs.push({ key: key(i), days: [i] });
-});
-const t12 = (t) => time12(t).replace(/^(\d):/, "0$1:");
-document.getElementById("hours").innerHTML = runs
-  .map(({ days }) => {
-    const label = days.length > 1 ? `${LONG[days[0]]} - ${LONG[days.at(-1)]}` : LONG[days[0]];
-    const h = cfg.hours[days[0]];
-    return h ? `<p>${label}<br />${t12(h.open)} - ${t12(h.close)}</p>` : `<p>${label} Closed</p>`;
-  })
-  .join("");
+// 영업시간 (서버에서 이미 넣어 보내지만, 화면이 열린 뒤 값이 바뀌었을 수도 있어 한 번 더 맞춤)
+document.getElementById("hours").innerHTML = hoursHtml(cfg.hours);

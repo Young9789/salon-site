@@ -16,6 +16,7 @@
         <button type="button" class="tab" data-tab="bookings" aria-selected="true">Bookings</button>
         <button type="button" class="tab" data-tab="menu" aria-selected="false">Menu &amp; prices</button>
         <button type="button" class="tab" data-tab="images" aria-selected="false">Images</button>
+        <button type="button" class="tab" data-tab="info" aria-selected="false">Salon info</button>
       </nav>
       <button class="btn sm ghost header-book" id="logout" type="button" hidden>Log out</button>
     </div>
@@ -77,6 +78,27 @@
         <p class="banner" id="img-banner" role="status" hidden></p>
         <div id="img-root"><p class="empty">Loading…</p></div>
         <input type="file" id="img-file" accept="image/jpeg,image/png,image/webp" hidden />
+      </section>
+
+      <!-- ── 매장 정보 ── -->
+      <section id="tab-info" class="admin-section" hidden>
+        <div class="admin-bar"><h1>Salon info</h1></div>
+        <p class="hint-text">Changes show on the website right away after you save each section.</p>
+        <p class="banner" id="info-banner" role="status" hidden></p>
+        <div id="info-root"><p class="empty">Loading…</p></div>
+
+        <!-- 비밀번호 변경 (불러오기와 상관없이 항상 표시) -->
+        <form class="info-card" id="form-password" autocomplete="on">
+          <h2>Admin password</h2>
+          <p class="info-note">After changing it, other devices are logged out. Use at least 10 characters.</p>
+          <input type="text" name="username" value="admin" autocomplete="username" hidden />
+          <div class="info-fields">
+            <label class="field"><span>Current password</span><input type="password" name="current" autocomplete="current-password" required /></label>
+            <label class="field"><span>New password</span><input type="password" name="next" autocomplete="new-password" minlength="10" required /></label>
+            <label class="field"><span>Confirm new password</span><input type="password" name="confirm" autocomplete="new-password" minlength="10" required /></label>
+          </div>
+          <div class="info-actions"><span class="save-msg" role="status"></span><button class="btn sm" type="submit">Change password</button></div>
+        </form>
       </section>
     </div>
   </main>

@@ -78,3 +78,22 @@ export function fillSalon(salon) {
 
 export const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// 푸터 영업시간: 같은 시간인 연속된 요일을 묶어 표시 (예: Monday - Saturday / 09:00 AM - 06:00 PM)
+export function hoursHtml(hours) {
+  const key = (i) => (hours[i] ? `${hours[i].open}-${hours[i].close}` : "closed");
+  const runs = [];
+  [1, 2, 3, 4, 5, 6, 0].forEach((i) => {
+    const last = runs[runs.length - 1];
+    if (last && last.key === key(i)) last.days.push(i);
+    else runs.push({ key: key(i), days: [i] });
+  });
+  const t12 = (t) => time12(t).replace(/^(\d):/, "0$1:");
+  return runs
+    .map(({ days }) => {
+      const label = days.length > 1 ? `${DAY_NAMES_LONG[days[0]]} - ${DAY_NAMES_LONG[days.at(-1)]}` : DAY_NAMES_LONG[days[0]];
+      const h = hours[days[0]];
+      return h ? `<p>${label}<br />${t12(h.open)} - ${t12(h.close)}</p>` : `<p>${label} Closed</p>`;
+    })
+    .join("");
+}

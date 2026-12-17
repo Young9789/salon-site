@@ -1,4 +1,4 @@
-import { SALON } from "./config.js";
+import { getSettings } from "./settings.js";
 import { toHHMM, formatUSPhone } from "./util.js";
 
 // 이메일 발송 (Resend: https://resend.com)
@@ -22,7 +22,10 @@ export function whenText(date, startMin) {
 
 export const mailEnabled = (env) => !!(env.RESEND_API_KEY && env.MAIL_FROM);
 
-async function send(env, { to, subject, lines, replyTo }) {
+// 메일에 쓰는 매장 정보 (관리자에서 바꾼 전화번호·이메일 반영)
+const salonOf = async (env) => (await getSettings(env.DB)).salon;
+
+async function send(env, { to, subject, lines, replyTo }, SALON) {
   if (!env.RESEND_API_KEY || !env.MAIL_FROM || !to) {
     console.log(`[mail] skipped (not configured): ${subject}`);
     return;
@@ -50,37 +53,43 @@ const detailLines = (b) => [
   `<b>Stylist:</b> ${esc(b.designer_name)}`,
   `<b>Confirmation #:</b> ${esc(b.code)}`,
 ];
-const storeReply = (env) => env.STORE_EMAIL || SALON.email || undefined;
+const storeReply = (env, SALON) => env.STORE_EMAIL || SALON.email || undefined;
 
 // 고객: 예약 확인
-export const mailBookingConfirmed = (env, b) =>
-  send(env, {
+export const mailBookingConfirmed = async (env, b) => {
+  const SALON = await salonOf(env);
+  return send(env, {
     to: b.email,
-    replyTo: storeReply(env),
+    replyTo: storeReply(env, SALON),
     subject: `Your appointment at ${SALON.name} is confirmed`,
     lines: [`Hi ${esc(b.name)},`, "", `Thank you for booking with ${esc(SALON.name)}. Here are your appointment details:`, "", ...detailLines(b), "", `To change or cancel, please call us at ${esc(SALON.phone)}.`, "We look forward to seeing you!"],
-  });
+  }, SALON);
+};
 
 // 고객: 시간 변경
-export const mailBookingRescheduled = (env, b) =>
-  send(env, {
+export const mailBookingRescheduled = async (env, b) => {
+  const SALON = await salonOf(env);
+  return send(env, {
     to: b.email,
-    replyTo: storeReply(env),
+    replyTo: storeReply(env, SALON),
     subject: `Your appointment at ${SALON.name} has been rescheduled`,
     lines: [`Hi ${esc(b.name)},`, "", "Your appointment has been moved to a new time:", "", ...detailLines(b), "", `If this doesn't work for you, please call us at ${esc(SALON.phone)}.`],
-  });
+  }, SALON);
+};
 
 // 고객: 취소
-export const mailBookingCancelled = (env, b) =>
-  send(env, {
+export const mailBookingCancelled = async (env, b) => {
+  const SALON = await salonOf(env);
+  return send(env, {
     to: b.email,
-    replyTo: storeReply(env),
+    replyTo: storeReply(env, SALON),
     subject: `Your appointment at ${SALON.name} has been cancelled`,
     lines: [`Hi ${esc(b.name)},`, "", "Your appointment below has been cancelled:", "", ...detailLines(b), "", `To book a new time, visit our website or call ${esc(SALON.phone)}.`],
-  });
+  }, SALON);
+};
 
 // 매장: 새 온라인 예약 알림
-export const mailStoreNewBooking = (env, b) =>
+export const mailStoreNewBooking = async (env, b) =>
   send(env, {
     to: env.STORE_EMAIL,
     replyTo: b.email || undefined,
@@ -95,4 +104,4 @@ export const mailStoreNewBooking = (env, b) =>
       `<b>Ends:</b> ${toHHMM(b.end_min)}`,
       ...(b.memo ? [`<b>Notes:</b> ${esc(b.memo)}`] : []),
     ],
-  });
+  }, await salonOf(env));

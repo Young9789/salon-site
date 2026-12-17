@@ -47,7 +47,7 @@ function showLogin(notice) {
   $("login").hidden = false;
   $("tabs").hidden = true;
   $("logout").hidden = true;
-  $("tab-bookings").hidden = $("tab-menu").hidden = $("tab-images").hidden = true;
+  $("tab-bookings").hidden = $("tab-menu").hidden = $("tab-images").hidden = $("tab-info").hidden = true;
   $("login-notice").textContent = notice || "";
   $("login-notice").hidden = !notice;
   $("login").pw.value = "";
@@ -64,9 +64,11 @@ function switchTab(name) {
   $("tab-bookings").hidden = name !== "bookings";
   $("tab-menu").hidden = name !== "menu";
   $("tab-images").hidden = name !== "images";
+  $("tab-info").hidden = name !== "info";
   if (name === "bookings") loadBookings();
   else if (name === "menu") loadServices();
-  else loadImages();
+  else if (name === "images") loadImages();
+  else loadInfo();
 }
 document.querySelectorAll("#tabs .tab").forEach((t) => t.addEventListener("click", () => switchTab(t.dataset.tab)));
 
@@ -418,15 +420,73 @@ const svcBody = (f) => ({
   pending: f.pending?.checked ?? false, active: f.active ? f.active.checked : true,
 });
 
+// 화면 아래에 잠깐 뜨는 알림 (스크롤 위치와 상관없이 보이도록)
+let toastTimer;
+function toast(text, kind = "ok") {
+  let el = $("toast");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "toast";
+    el.setAttribute("role", "status");
+    el.setAttribute("aria-live", "polite");
+    document.body.appendChild(el);
+  }
+  el.textContent = text;
+  el.className = `toast ${kind} show`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), kind === "ok" ? 2600 : 5000);
+}
+
+// 줄 저장 결과를 버튼·줄 색으로 표시
+function rowState(f, state, text) {
+  const btn = f.querySelector("button[type=submit]");
+  f.classList.remove("saving", "saved", "failed");
+  if (state) f.classList.add(state);
+  btn.textContent = text || "Save";
+  btn.disabled = state === "saving";
+  clearTimeout(f._t);
+  if (state === "saved") f._t = setTimeout(() => rowState(f, null), 2200);
+}
+
+// 값을 고치면 저장 안 된 줄로 표시
+$("svc-list").addEventListener("input", (e) => {
+  const f = e.target.closest(".svc-row");
+  if (f) {
+    rowState(f, null);
+    f.classList.add("dirty");
+  }
+});
+
 $("svc-list").addEventListener("submit", async (e) => {
   e.preventDefault();
   const f = e.target;
+  const id = f.dataset.id;
+  const body = svcBody(f);
+  rowState(f, "saving", "Saving…");
   try {
-    await api(`/api/admin/services/${encodeURIComponent(f.dataset.id)}`, { method: "PATCH", body: svcBody(f) });
-    banner("svc-banner", `Saved “${f.name.value}”.`, "ok");
-    await loadServices();
+    await api(`/api/admin/services/${encodeURIComponent(id)}`, { method: "PATCH", body });
+    banner("svc-banner", "");
+    toast(`Saved “${body.name.trim()}”.`);
+    const old = services.find((s) => s.id === id);
+    if (old && old.category === body.category.trim()) {
+      // 같은 카테고리면 다시 그리지 않고 이 줄만 저장 완료 표시
+      Object.assign(old, body, { name: body.name.trim(), category: body.category.trim(), pending: body.pending ? 1 : 0, active: body.active ? 1 : 0 });
+      f.classList.remove("dirty");
+      f.classList.toggle("hidden-svc", !body.active);
+      rowState(f, "saved", "Saved ✓");
+    } else {
+      // 카테고리를 바꾸면 줄이 다른 묶음으로 옮겨지므로 다시 불러와 그 줄을 보여 줌
+      await loadServices();
+      const moved = document.querySelector(`.svc-row[data-id="${CSS.escape(id)}"]`);
+      if (moved) {
+        moved.scrollIntoView({ behavior: "smooth", block: "center" });
+        rowState(moved, "saved", "Saved ✓");
+      }
+    }
   } catch (err) {
-    if (!(err instanceof AuthError)) banner("svc-banner", err.message);
+    if (err instanceof AuthError) return;
+    rowState(f, "failed", "Retry");
+    toast(`Not saved: ${err.message}`, "error");
   }
 });
 $("svc-list").addEventListener("click", async (e) => {
@@ -435,7 +495,7 @@ $("svc-list").addEventListener("click", async (e) => {
   if (!confirm(`Delete “${f.name.value}” from the menu? Existing bookings keep the service name. (To hide it temporarily, untick Visible instead.)`)) return;
   try {
     await api(`/api/admin/services/${encodeURIComponent(f.dataset.id)}`, { method: "DELETE" });
-    banner("svc-banner", `Deleted “${f.name.value}”.`, "ok");
+    toast(`Deleted “${f.name.value}”.`);
     await loadServices();
   } catch (err) {
     if (!(err instanceof AuthError)) banner("svc-banner", err.message);
@@ -446,7 +506,7 @@ $("svc-add").addEventListener("submit", async (e) => {
   const f = e.target;
   try {
     await api("/api/admin/services", { method: "POST", body: svcBody(f) });
-    banner("svc-banner", `Added “${f.name.value}”.`, "ok");
+    toast(`Added “${f.name.value}”.`);
     f.reset();
     await loadServices();
   } catch (err) {
@@ -700,6 +760,266 @@ $("img-root").addEventListener("change", async (e) => {
     banner("img-banner", "Description saved.", "ok");
   } catch (err) {
     if (!(err instanceof AuthError)) banner("img-banner", err.message);
+  }
+});
+
+// ── 매장 정보 ──
+const DAY_FULL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+let info = null;
+
+async function loadInfo() {
+  banner("info-banner", "");
+  try {
+    info = await api("/api/admin/settings");
+    renderInfo();
+  } catch (err) {
+    if (err instanceof AuthError) return;
+    info = null;
+    $("info-root").innerHTML = "";
+    banner("info-banner", `Couldn't load salon info: ${err.message}`);
+  }
+}
+
+const saveRow = (label = "Save") => `<div class="info-actions"><span class="save-msg" role="status"></span><button class="btn sm" type="submit">${label}</button></div>`;
+
+function renderInfo() {
+  const c = info.contact;
+  const holidayChips = info.holidays.length
+    ? info.holidays.map((d) => `<span class="chip ${d < info.today ? "past" : ""}">${dateLabel(d)}, ${d.slice(0, 4)}<button type="button" data-del-holiday="${d}" aria-label="Remove ${d}">✕</button></span>`).join("")
+    : `<span class="info-note">No closed dates.</span>`;
+  $("info-root").innerHTML = `
+    <form class="info-card" id="form-contact">
+      <h2>Contact</h2>
+      <div class="info-fields two">
+        <label class="field"><span>Phone</span><input name="phone" type="tel" value="${esc(c.phone)}" required /></label>
+        <label class="field"><span>Email</span><input name="email" type="email" value="${esc(c.email)}" required /></label>
+        <label class="field"><span>Instagram <small class="field-note">(link or @username — leave empty to hide)</small></span><input name="instagram" value="${esc(c.instagram)}" placeholder="https://www.instagram.com/poshsalon/" /></label>
+        <label class="field"><span>Yelp <small class="field-note">(link — leave empty to hide)</small></span><input name="yelp" value="${esc(c.yelp)}" placeholder="https://www.yelp.com/biz/..." /></label>
+      </div>
+      ${saveRow("Save contact")}
+    </form>
+
+    <form class="info-card" id="form-hours">
+      <h2>Opening hours</h2>
+      <p class="info-note">Online booking follows these hours. Existing bookings are not changed — you'll be told if any fall outside the new hours.</p>
+      <div class="hours-edit">
+        ${[1, 2, 3, 4, 5, 6, 0]
+          .map((d) => {
+            const h = info.hours[d];
+            return `<div class="hours-row ${h ? "" : "closed"}" data-day="${d}">
+              <span class="day">${DAY_FULL[d]}</span>
+              <label class="switch"><input type="checkbox" data-open ${h ? "checked" : ""} /> <span>${h ? "Open" : "Closed"}</span></label>
+              <input type="time" step="900" data-from value="${h?.open || "09:00"}" aria-label="${DAY_FULL[d]} opens" ${h ? "" : "disabled"} />
+              <span class="dash">–</span>
+              <input type="time" step="900" data-to value="${h?.close || "18:00"}" aria-label="${DAY_FULL[d]} closes" ${h ? "" : "disabled"} />
+            </div>`;
+          })
+          .join("")}
+      </div>
+      ${saveRow("Save hours")}
+    </form>
+
+    <div class="info-card" id="card-holidays">
+      <h2>Closed dates</h2>
+      <p class="info-note">The salon is closed all day on these dates (holidays, vacation). To block only part of a day, use <b>Block time</b> on the Bookings tab.</p>
+      <div class="holiday-add">
+        <input type="date" id="holiday-date" min="${info.today}" aria-label="Closed date" />
+        <button class="btn sm" type="button" id="holiday-add">Add date</button>
+        <span class="save-msg" id="holiday-msg" role="status"></span>
+      </div>
+      <div class="chips">${holidayChips}</div>
+    </div>
+
+    <form class="info-card" id="form-content">
+      <h2>Website text</h2>
+      ${Object.entries(info.contentLabels)
+        .map(([k, label]) => `<label class="field"><span>${esc(label)}</span><textarea name="${k}" rows="4" maxlength="2000" required>${esc(info.content[k])}</textarea></label>`)
+        .join("")}
+      ${saveRow("Save text")}
+    </form>
+
+    <form class="info-card" id="form-reviews">
+      <h2>Client reviews <small>(About page)</small></h2>
+      <div id="reviews-edit"></div>
+      <button class="btn sm ghost" type="button" id="review-add">+ Add review</button>
+      ${saveRow("Save reviews")}
+    </form>`;
+  renderReviewsEdit(info.reviews);
+}
+
+function renderReviewsEdit(list) {
+  $("reviews-edit").innerHTML = list.length
+    ? list
+        .map(
+          (r, i) => `
+      <div class="review-edit" data-i="${i}">
+        <div class="review-edit-head">
+          <input data-r-name value="${esc(r.name)}" placeholder="Name (e.g. Alina A)" maxlength="60" aria-label="Reviewer name ${i + 1}" />
+          <button class="icon-btn" type="button" data-r-move="-1" aria-label="Move up" ${i === 0 ? "disabled" : ""}>↑</button>
+          <button class="icon-btn" type="button" data-r-move="1" aria-label="Move down" ${i === list.length - 1 ? "disabled" : ""}>↓</button>
+          <button class="icon-btn danger" type="button" data-r-del aria-label="Remove review ${i + 1}">✕</button>
+        </div>
+        <textarea data-r-text rows="3" maxlength="1000" placeholder="What the client said" aria-label="Review text ${i + 1}">${esc(r.text)}</textarea>
+      </div>`
+        )
+        .join("")
+    : `<p class="info-note">No reviews — the testimonials section is hidden on the About page.</p>`;
+}
+const readReviews = () =>
+  [...document.querySelectorAll(".review-edit")].map((el) => ({ name: el.querySelector("[data-r-name]").value, text: el.querySelector("[data-r-text]").value }));
+
+// 저장 공통: 버튼 잠금 + 결과 문구
+async function saveSection(form, body, okText) {
+  const msg = form.querySelector(".save-msg");
+  const btn = form.querySelector("button[type=submit]");
+  msg.className = "save-msg";
+  msg.textContent = "Saving…";
+  btn.disabled = true;
+  try {
+    const r = await api("/api/admin/settings", { method: "PATCH", body });
+    msg.className = "save-msg ok";
+    msg.textContent = okText;
+    if (r.outside?.length) {
+      banner(
+        "info-banner",
+        `Saved. Note: ${r.outside.length} existing booking(s) are now outside opening hours and were kept — please contact these clients: ` +
+          r.outside.slice(0, 8).map((b) => `${b.name} (${dateLabel(b.date)} ${time12(b.time)}, #${b.code})`).join(", ") +
+          (r.outside.length > 8 ? "…" : ""),
+        "warn"
+      );
+    }
+    return r;
+  } catch (err) {
+    if (err instanceof AuthError) return;
+    msg.className = "save-msg err";
+    msg.textContent = err.message;
+    throw err;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+$("info-root").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = e.target;
+  try {
+    if (f.id === "form-contact") {
+      await saveSection(f, { contact: { phone: f.phone.value, email: f.email.value, instagram: f.instagram.value, yelp: f.yelp.value } }, "Saved.");
+      info = await api("/api/admin/settings"); // 서버에서 정리한 값(전화번호 형식 등)으로 다시 표시
+      renderInfo();
+      $("form-contact").querySelector(".save-msg").className = "save-msg ok";
+      $("form-contact").querySelector(".save-msg").textContent = "Saved.";
+    } else if (f.id === "form-hours") {
+      const hours = {};
+      f.querySelectorAll(".hours-row").forEach((row) => {
+        hours[row.dataset.day] = row.querySelector("[data-open]").checked
+          ? { open: row.querySelector("[data-from]").value, close: row.querySelector("[data-to]").value }
+          : null;
+      });
+      await saveSection(f, { hours }, "Saved.");
+      info.hours = hours;
+    } else if (f.id === "form-content") {
+      const content = Object.fromEntries(Object.keys(info.contentLabels).map((k) => [k, f[k].value]));
+      await saveSection(f, { content }, "Saved.");
+    } else if (f.id === "form-reviews") {
+      const reviews = readReviews();
+      await saveSection(f, { reviews }, "Saved.");
+      info.reviews = reviews;
+    }
+  } catch {
+    /* 문구는 saveSection 에서 표시 */
+  }
+});
+
+// 영업일 켜기/끄기
+$("info-root").addEventListener("change", (e) => {
+  const cb = e.target.closest("[data-open]");
+  if (!cb) return;
+  const row = cb.closest(".hours-row");
+  row.classList.toggle("closed", !cb.checked);
+  row.querySelectorAll("input[type=time]").forEach((i) => (i.disabled = !cb.checked));
+  cb.nextElementSibling.textContent = cb.checked ? "Open" : "Closed";
+});
+
+// 휴무일 추가/삭제 (바로 저장)
+async function saveHolidays(list, okText) {
+  const msg = $("holiday-msg");
+  msg.className = "save-msg";
+  msg.textContent = "Saving…";
+  try {
+    const r = await api("/api/admin/settings", { method: "PATCH", body: { holidays: list } });
+    info.holidays = [...new Set(list)].sort();
+    renderInfo();
+    $("holiday-msg").className = "save-msg ok";
+    $("holiday-msg").textContent = okText;
+    if (r.outside?.length) {
+      banner("info-banner", `Note: ${r.outside.length} existing booking(s) fall on closed dates or outside hours and were kept: ` +
+        r.outside.slice(0, 8).map((b) => `${b.name} (${dateLabel(b.date)} ${time12(b.time)}, #${b.code})`).join(", "), "warn");
+    }
+  } catch (err) {
+    if (err instanceof AuthError) return;
+    msg.className = "save-msg err";
+    msg.textContent = err.message;
+  }
+}
+
+$("info-root").addEventListener("click", (e) => {
+  const t = e.target.closest("button");
+  if (!t || t.disabled) return;
+  if (t.id === "holiday-add") {
+    const d = $("holiday-date").value;
+    if (!d) return ($("holiday-msg").className = "save-msg err"), ($("holiday-msg").textContent = "Choose a date first.");
+    if (info.holidays.includes(d)) return ($("holiday-msg").className = "save-msg err"), ($("holiday-msg").textContent = "That date is already closed.");
+    return saveHolidays([...info.holidays, d], `${dateLabel(d)} added.`);
+  }
+  if (t.dataset.delHoliday) return saveHolidays(info.holidays.filter((d) => d !== t.dataset.delHoliday), "Removed.");
+  if (t.id === "review-add") {
+    const list = readReviews();
+    if (list.length >= 12) return;
+    list.push({ name: "", text: "" });
+    renderReviewsEdit(list);
+    document.querySelector(".review-edit:last-child [data-r-name]").focus();
+    return;
+  }
+  const item = t.closest(".review-edit");
+  if (item) {
+    const list = readReviews();
+    const i = Number(item.dataset.i);
+    if (t.hasAttribute("data-r-del")) list.splice(i, 1);
+    else if (t.dataset.rMove) {
+      const j = i + Number(t.dataset.rMove);
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+    renderReviewsEdit(list);
+    const msg = $("form-reviews").querySelector(".save-msg");
+    msg.className = "save-msg warn";
+    msg.textContent = "Not saved yet.";
+  }
+});
+
+// 비밀번호 변경
+$("form-password").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = e.target;
+  const msg = f.querySelector(".save-msg");
+  msg.className = "save-msg err";
+  if (f.next.value !== f.confirm.value) return (msg.textContent = "The new passwords don't match.");
+  if (f.next.value.length < 10) return (msg.textContent = "Use at least 10 characters.");
+  const btn = f.querySelector("button[type=submit]");
+  btn.disabled = true;
+  msg.className = "save-msg";
+  msg.textContent = "Saving…";
+  try {
+    await api("/api/admin/password", { method: "POST", body: { current: f.current.value, next: f.next.value } });
+    f.reset();
+    msg.className = "save-msg ok";
+    msg.textContent = "Password changed. Other devices have been logged out.";
+  } catch (err) {
+    if (err instanceof AuthError) return;
+    msg.className = "save-msg err";
+    msg.textContent = err.message;
+  } finally {
+    btn.disabled = false;
   }
 });
 

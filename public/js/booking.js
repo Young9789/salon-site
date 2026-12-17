@@ -1,6 +1,6 @@
 import {
   loadConfig, usd, esc, DAY_NAMES, time12, dateLabel, fmtDuration,
-  formatUSPhone, normalizeUSPhone, isEmail, telHref,
+  formatUSPhone, normalizeUSPhone, isEmail, telHref, fillSalon, hoursHtml,
 } from "./common.js";
 
 const $ = (id) => document.getElementById(id);
@@ -15,6 +15,9 @@ const state = { service: null, date: null, time: null };
 let slotRequest = 0;
 
 $("call-btn").href = telHref(cfg.salon.phone);
+// 푸터 연락처·영업시간 (관리자에서 바꾼 값)
+fillSalon(cfg.salon);
+document.querySelector("[data-hours]").innerHTML = hoursHtml(cfg.hours);
 $("sum-stylist").textContent = cfg.stylist.name;
 
 const unlock = (id, on = true) => $(id).classList.toggle("locked", !on);

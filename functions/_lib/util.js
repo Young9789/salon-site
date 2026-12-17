@@ -1,4 +1,5 @@
-import { TIME_ZONE, HOURS, HOLIDAYS, BOOKING } from "./config.js";
+import { TIME_ZONE, BOOKING } from "./config.js";
+import { getSettings } from "./settings.js";
 
 export const json = (data, status = 200, headers = {}) =>
   new Response(JSON.stringify(data), {
@@ -43,17 +44,18 @@ export const isValidDate = (s) =>
   /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(new Date(s + "T00:00:00Z")) && new Date(s + "T00:00:00Z").toISOString().startsWith(s);
 
 // 그 날짜의 영업시간 (휴무면 null). 예약 가능 기간은 따지지 않음
-export function openHours(dateStr) {
-  if (!isValidDate(dateStr) || HOLIDAYS.includes(dateStr)) return null;
-  const h = HOURS[new Date(dateStr + "T00:00:00Z").getUTCDay()];
+// settings: getSettings() 결과 (관리자에서 바꾼 영업시간·휴무일)
+export function openHours(dateStr, settings) {
+  if (!isValidDate(dateStr) || settings.holidays.includes(dateStr)) return null;
+  const h = settings.hours[new Date(dateStr + "T00:00:00Z").getUTCDay()];
   return h ? { open: toMin(h.open), close: toMin(h.close) } : null;
 }
 
 // 고객 온라인 예약용: 휴무·예약 가능 기간 밖이면 null
-export function bookableHours(dateStr) {
+export function bookableHours(dateStr, settings) {
   const today = nowLocal().date;
   if (!isValidDate(dateStr) || dateStr < today || dateStr > addDays(today, BOOKING.windowDays)) return null;
-  return openHours(dateStr);
+  return openHours(dateStr, settings);
 }
 
 // 미국 전화번호: 10자리(앞에 국가번호 1은 허용). 지역번호·국번 첫 자리는 2~9.
@@ -94,7 +96,7 @@ export const overlaps = (ranges, start, end) => ranges.some((r) => start < r.end
 
 // 고객에게 보여 줄 예약 가능 시작 시간 (분 단위 배열)
 export async function availableStarts(db, dateStr, duration) {
-  const hours = bookableHours(dateStr);
+  const hours = bookableHours(dateStr, await getSettings(db));
   if (!hours || !duration) return [];
   const busy = await busyRanges(db, dateStr);
   const now = nowLocal();
