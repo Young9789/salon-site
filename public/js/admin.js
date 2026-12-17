@@ -183,32 +183,64 @@ const bookingRow = (b) => `
     </div>
     <div class="bk-actions">
       ${b.status !== "cancelled" ? `<button class="btn sm ghost" type="button" data-move="${b.id}">Change time</button>` : ""}
-      <select data-id="${b.id}" aria-label="Booking status">
-        ${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${k === b.status ? "selected" : ""}>${v}</option>`).join("")}
-      </select>
+      <div class="status-dd">
+        <button type="button" class="status-btn st-${b.status}" data-status-toggle="${b.id}" aria-haspopup="menu" aria-expanded="false" aria-label="Booking status: ${STATUS[b.status]}">
+          <span class="dot"></span>${STATUS[b.status]}<span class="chev" aria-hidden="true"></span>
+        </button>
+        <div class="status-menu" role="menu" hidden>
+          ${Object.entries(STATUS).map(([k, v]) => `<button type="button" role="menuitemradio" aria-checked="${k === b.status}" class="st-${k}" data-set-status="${k}" data-id="${b.id}"><span class="dot"></span>${v}</button>`).join("")}
+        </div>
+      </div>
     </div>
   </div>`;
 
-// 상태 변경
-$("list").addEventListener("change", async (e) => {
-  const sel = e.target.closest("select[data-id]");
-  if (!sel) return;
-  const b = bookingsById.get(Number(sel.dataset.id));
-  if (sel.value === "cancelled" && !confirm(`Cancel ${b.name}'s booking? The time slot will open up again.${b.email ? " The customer will be emailed." : ""}`)) {
-    sel.value = b.status;
-    return;
-  }
-  sel.disabled = true;
+// 상태 변경: 휴대폰에서도 같은 모양으로 보이도록 기본 select 대신 직접 만든 드롭다운 사용
+const closeStatusMenus = (except) =>
+  document.querySelectorAll(".status-dd.open").forEach((dd) => {
+    if (dd === except) return;
+    dd.classList.remove("open", "up");
+    dd.querySelector(".status-menu").hidden = true;
+    dd.querySelector(".status-btn").setAttribute("aria-expanded", "false");
+  });
+document.addEventListener("click", (e) => { if (!e.target.closest(".status-dd")) closeStatusMenus(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeStatusMenus(); });
+
+async function changeStatus(b, value, dd) {
+  closeStatusMenus();
+  if (value === b.status) return;
+  if (value === "cancelled" && !confirm(`Cancel ${b.name}'s booking? The time slot will open up again.${b.email ? " The customer will be emailed." : ""}`)) return;
+  const btn = dd.querySelector(".status-btn");
+  btn.disabled = true;
   try {
-    const r = await api(`/api/admin/bookings/${b.id}`, { method: "PATCH", body: { status: sel.value } });
+    const r = await api(`/api/admin/bookings/${b.id}`, { method: "PATCH", body: { status: value } });
     if (r.emailed) banner("bk-banner", "Cancellation email sent to the customer.", "ok");
     await loadBookings();
   } catch (err) {
     if (err instanceof AuthError) return;
-    sel.value = b.status;
-    sel.disabled = false;
+    btn.disabled = false;
     banner("bk-banner", err.message);
   }
+}
+
+$("list").addEventListener("click", (e) => {
+  const toggle = e.target.closest("[data-status-toggle]");
+  if (toggle) {
+    const dd = toggle.parentElement;
+    const open = !dd.classList.contains("open");
+    closeStatusMenus(dd);
+    dd.classList.toggle("open", open);
+    dd.querySelector(".status-menu").hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    if (open) {
+      // 화면 아래쪽 공간이 부족하면 위로 펼침
+      const menu = dd.querySelector(".status-menu");
+      dd.classList.toggle("up", toggle.getBoundingClientRect().bottom + menu.offsetHeight + 12 > innerHeight);
+      menu.querySelector('[aria-checked="true"]')?.focus();
+    }
+    return;
+  }
+  const opt = e.target.closest("[data-set-status]");
+  if (opt) changeStatus(bookingsById.get(Number(opt.dataset.id)), opt.dataset.setStatus, opt.closest(".status-dd"));
 });
 
 // 시간 변경 / 막은 시간 풀기

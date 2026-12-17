@@ -288,6 +288,35 @@ details.terms p { margin: 6px 0 0; }
 .bk .meta { font-size: 14px; color: var(--ink-2); }
 .bk .memo { font-size: 14px; background: var(--bg); border-radius: 6px; padding: 4px 8px; margin-top: 6px; }
 .bk select { height: 36px; border-radius: 8px; border: 1.5px solid var(--line); font: 14px var(--sans); padding: 0 8px; background: #fff; }
+/* 예약 상태 드롭다운 */
+.status-dd { position: relative; }
+.status-btn {
+  height: 38px; display: inline-flex; align-items: center; gap: 8px; padding: 0 12px 0 14px; border-radius: 999px;
+  border: 1.5px solid var(--line); background: #fff; font: 600 14px var(--sans); color: var(--ink); cursor: pointer; white-space: nowrap;
+}
+.status-btn:hover, .status-dd.open .status-btn { border-color: var(--ink); }
+.status-btn:disabled { opacity: .5; cursor: wait; }
+.status-btn .chev { width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg) translate(-2px, -2px); margin-left: 2px; transition: transform .2s; }
+.status-dd.open .status-btn .chev { transform: rotate(-135deg) translate(-2px, -2px); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-2); flex: none; }
+.st-confirmed .dot { background: #3b62b2; }
+.st-done .dot { background: var(--ok); }
+.st-noshow .dot { background: #c98a1b; }
+.st-cancelled .dot { background: var(--danger); }
+.status-menu {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 25; min-width: 170px; padding: 6px;
+  background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px rgba(42,34,29,.16);
+  animation: st-pop .16s ease-out;
+}
+.status-dd.up .status-menu { top: auto; bottom: calc(100% + 6px); }
+@keyframes st-pop { from { opacity: 0; transform: translateY(-4px); } }
+.status-menu button {
+  width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 0; border-radius: 8px; background: none;
+  font: 500 14px var(--sans); color: var(--ink); cursor: pointer; text-align: left;
+}
+.status-menu button:hover, .status-menu button:focus-visible { background: var(--bg); outline: none; }
+.status-menu button[aria-checked="true"] { font-weight: 700; }
+.status-menu button[aria-checked="true"]::after { content: "✓"; margin-left: auto; color: var(--accent); }
 .tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 4px; background: var(--bg-2); color: var(--ink-2); margin-left: 6px; vertical-align: 2px; }
 @media (max-width: 640px) { .bk { grid-template-columns: 1fr; gap: 6px; } }
 
