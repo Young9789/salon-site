@@ -113,7 +113,11 @@ $("refresh").addEventListener("click", () => loadBookings());
 let bookingsById = new Map();
 let loadSeq = 0;
 async function loadBookings() {
-  if (!$("from").value) $("from").value = $("to").value = todayLocal();
+  if (!$("from").value) {
+    // 기본 범위: 오늘부터 7일
+    $("from").value = todayLocal();
+    $("to").value = addDays($("from").value, 6);
+  }
   if (!$("to").value || $("to").value < $("from").value) $("to").value = $("from").value;
   const seq = ++loadSeq;
   banner("bk-banner", "");
