@@ -1,5 +1,5 @@
 import {
-  loadConfig, usd, esc, DAY_NAMES, time12, dateLabel, monthShort, fmtDuration,
+  loadConfig, usd, esc, DAY_NAMES, time12, dateLabel, fmtDuration,
   formatUSPhone, normalizeUSPhone, isEmail, telHref,
 } from "./common.js";
 
@@ -56,23 +56,56 @@ $("services").addEventListener("click", (e) => {
   render();
 });
 
-// ── 2. 날짜 ──
+// ── 2. 날짜 (월 달력) ──
+const MONTH_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const isOpen = (d) => !cfg.holidays.includes(d) && cfg.hours[new Date(d + "T00:00:00Z").getUTCDay()];
-const dates = Array.from({ length: cfg.booking.windowDays + 1 }, (_, i) => addDays(cfg.today, i));
-$("dates").innerHTML = dates
-  .map((d) => {
+const firstDate = cfg.today;
+const lastDate = addDays(cfg.today, cfg.booking.windowDays);
+const ym = (d) => d.slice(0, 7);
+const shiftMonth = (m, n) => {
+  const [y, mo] = m.split("-").map(Number);
+  const x = new Date(Date.UTC(y, mo - 1 + n, 1));
+  return x.toISOString().slice(0, 7);
+};
+let viewMonth = ym(firstDate);
+
+function renderCalendar() {
+  const [y, m] = viewMonth.split("-").map(Number);
+  const first = `${viewMonth}-01`;
+  const lead = new Date(first + "T00:00:00Z").getUTCDay();
+  const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const cells = [];
+  for (let i = 0; i < lead; i++) cells.push(`<span class="cal-cell" aria-hidden="true"></span>`);
+  for (let day = 1; day <= days; day++) {
+    const d = `${viewMonth}-${String(day).padStart(2, "0")}`;
+    const inWindow = d >= firstDate && d <= lastDate;
+    const ok = inWindow && isOpen(d);
     const dow = new Date(d + "T00:00:00Z").getUTCDay();
-    const [, m, day] = d.split("-").map(Number);
-    const cls = dow === 0 ? "sun" : dow === 6 ? "sat" : "";
-    return `<button type="button" class="date-btn ${cls}" aria-pressed="false" data-date="${d}" ${isOpen(d) ? "" : "disabled"}
-              aria-label="${dateLabel(d)}${isOpen(d) ? "" : " (closed)"}">
-      <span class="dw">${d === cfg.today ? "Today" : DAY_NAMES[dow]}</span><span class="dd">${day}</span><span class="dm">${monthShort(m)}</span>
-    </button>`;
-  })
-  .join("");
+    const cls = ["cal-day", dow === 0 && "sun", dow === 6 && "sat", d === cfg.today && "today", inWindow && !ok && "closed"].filter(Boolean).join(" ");
+    const note = !inWindow ? "" : ok ? "" : " (closed)";
+    cells.push(`<button type="button" class="${cls}" data-date="${d}" aria-pressed="${d === state.date}" ${ok ? "" : "disabled"}
+      aria-label="${dateLabel(d)}${d === cfg.today ? " (today)" : ""}${note}">${day}</button>`);
+  }
+  $("dates").innerHTML = `
+    <div class="cal-head">
+      <button type="button" class="cal-nav" data-nav="-1" aria-label="Previous month" ${viewMonth <= ym(firstDate) ? "disabled" : ""}>‹</button>
+      <div class="cal-title" aria-live="polite">${MONTH_LONG[m - 1]} ${y}</div>
+      <button type="button" class="cal-nav" data-nav="1" aria-label="Next month" ${viewMonth >= ym(lastDate) ? "disabled" : ""}>›</button>
+    </div>
+    <div class="cal-grid cal-dow" aria-hidden="true">${DAY_NAMES.map((n, i) => `<span class="${i === 0 ? "sun" : i === 6 ? "sat" : ""}">${n}</span>`).join("")}</div>
+    <div class="cal-grid">${cells.join("")}</div>
+    <p class="cal-note">Crossed-out dates are closed · Book up to ${cfg.booking.windowDays} days ahead</p>`;
+}
+renderCalendar();
 
 $("dates").addEventListener("click", (e) => {
-  const btn = e.target.closest(".date-btn");
+  const nav = e.target.closest(".cal-nav");
+  if (nav && !nav.disabled) {
+    viewMonth = shiftMonth(viewMonth, Number(nav.dataset.nav));
+    renderCalendar();
+    return;
+  }
+  const btn = e.target.closest(".cal-day");
   if (!btn || btn.disabled) return;
   press($("dates"), btn);
   state.date = btn.dataset.date;
