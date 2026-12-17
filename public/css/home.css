@@ -1,5 +1,6 @@
-/* 메인·About 페이지: 기존 poshsalon.beauty 디자인(검정 + 탄 컬러, Jost / Playfair Display) */
-body.lux {
+/* 메인·About 페이지: 기존 poshsalon.beauty 디자인(검정 + 탄 컬러, Jost / Playfair Display)
+   검정 헤더·푸터는 예약 페이지에서도 쓰므로 색·글꼴 변수는 :root에 둠 */
+:root {
   --lux-black: #000;
   --lux-tan: #d1b096;
   --lux-price: #ddbc9b;
@@ -8,6 +9,8 @@ body.lux {
   --lux-light: #f3f1ef;
   --lux-sans: "Jost", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --lux-script: "Playfair Display", Georgia, serif;
+}
+body.lux {
   background: #fff;
   color: var(--lux-text);
   font-family: var(--lux-sans);
@@ -185,7 +188,7 @@ body.lb-open { overflow: hidden; }
 .lux-cta-link:hover span { color: var(--lux-tan); }
 
 /* 푸터 */
-.lux-footer { background: #000; color: #a8a8a8; padding: 100px 0 0; font-size: 18px; }
+.lux-footer { background: #000; color: #a8a8a8; padding: 100px 0 0; font-size: 18px; font-family: var(--lux-sans); line-height: 1.5; }
 .lux-footer-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; padding-bottom: 80px; }
 .lux-footer h3 { color: #fff; font: 600 22px var(--lux-sans); text-transform: uppercase; margin: 0 0 20px; }
 .lux-footer p { margin: 0 0 12px; }

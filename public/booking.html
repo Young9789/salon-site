@@ -7,19 +7,20 @@
   <link rel="icon" href="/images/favicon-32.jpg" sizes="32x32" />
   <link rel="icon" href="/images/favicon-192.jpg" sizes="192x192" />
   <link rel="apple-touch-icon" href="/images/apple-touch-icon.jpg" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Playfair+Display:ital,wght@1,600&display=swap" />
   <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/home.css" />
 </head>
 <body>
-  <header class="site-header">
-    <div class="wrap">
-      <a class="logo" href="/"><img src="/images/logo.png" alt="Posh Salon" width="1002" height="218" /></a>
-      <nav class="nav" aria-label="Main">
-        <a href="/about">About</a>
-        <a href="/#menu">Services</a>
-        <a href="/#visit">Visit</a>
-      </nav>
-      <a class="btn sm ghost header-book" id="call-btn" href="tel:+19099933421">Call us</a>
-    </div>
+  <header class="lux-header">
+    <a class="lux-logo" href="/"><img src="/images/logo.png" alt="Posh Salon" width="1002" height="218" /></a>
+    <nav class="lux-nav" aria-label="Main">
+      <a href="/#why">Why Us</a>
+      <a href="/about">About Us</a>
+      <a href="/#menu">Services</a>
+      <a href="/booking" aria-current="page">Book</a>
+    </nav>
+    <a class="lux-header-book" id="call-btn" href="tel:+19099933421">Call Us</a>
   </header>
 
   <main class="booking-page">
@@ -71,10 +72,27 @@
     </div>
   </main>
 
-  <footer>
-    <div class="wrap">
+  <footer class="lux-footer">
+    <div class="lux-wrap lux-footer-cols">
+      <div>
+        <h3>Book Appointment</h3>
+        <p>6282 Irvine Blvd, Ste 15, Irvine, CA 92620</p>
+        <p><a class="lux-footer-phone" href="tel:+19099933421">(909) 993-3421</a></p>
+        <p><a href="mailto:booking@poshsalon.beauty">booking@poshsalon.beauty</a></p>
+      </div>
+      <div>
+        <h3>Opening Hours</h3>
+        <p>Monday - Saturday<br />09:00 AM - 06:00 PM</p>
+        <p>Sunday Closed</p>
+      </div>
+      <div>
+        <h3>Find Us</h3>
+        <p class="lux-footer-links"><a href="/#menu">Services &amp; Prices</a><a href="/booking">Book Online</a></p>
+      </div>
+    </div>
+    <div class="lux-wrap lux-footer-bottom">
       <span>© 2026 Posh Salon - All Rights Reserved</span>
-      <span class="footer-links"><a href="/terms">Terms</a><a href="/privacy">Privacy Policy</a></span>
+      <span class="lux-footer-links"><a href="/privacy">Privacy Policy</a><a href="/terms">Terms and Conditions</a><a href="/admin">Staff</a></span>
     </div>
   </footer>
 
