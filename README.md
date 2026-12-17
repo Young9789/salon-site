@@ -16,6 +16,11 @@
   - 로그인 5회 실패 시 15분 차단
   - 예약 목록·상태 변경, 전화 예약 등록, 시간 변경, 특정 시간 막기
   - 메뉴 & 가격: 시술 추가·수정·숨김·삭제 (DB에 저장되어 바로 사이트에 반영)
+  - 웹사이트 이미지: 메인·About 사진 교체, 룩북·브랜드 로고 추가·삭제·순서 변경
+    - 브라우저에서 큰 사진을 자동 축소(긴 변 2000px, 로고 1000px)·WebP 압축 후 미리보기 → 저장
+    - JPG·PNG·WebP만 허용. 서버에서 파일 내용(매직 넘버)·크기(5MB)·해상도(6000px)를 다시 검사
+    - 파일은 R2 버킷 `posh-salon-media`(바인딩 `MEDIA`)에, 어느 자리에 쓰는지는 D1 `site_images`에 저장
+    - 메인·About 페이지는 서버에서 HTML에 바뀐 이미지를 끼워 넣어 보냄 (`functions/index.js`, `functions/about.js`)
 - **이용약관** (`/terms`), **개인정보처리방침** (`/privacy`), **404 페이지**
 
 ## 미용실 정보 바꾸기
@@ -36,6 +41,9 @@ npx wrangler login                      # 브라우저에서 Cloudflare 로그�
 # 1. 예약 DB 만들기
 npx wrangler d1 create posh-salon-bookings --location wnam
 #   → 출력된 database_id 를 wrangler.toml 의 database_id 에 붙여넣기
+
+# 1-1. 이미지 저장소(R2) 만들기 (wrangler.toml 의 r2_buckets 이름과 같게)
+npx wrangler r2 bucket create posh-salon-media --location wnam
 
 # 2. 테이블 만들기
 npm run db:remote

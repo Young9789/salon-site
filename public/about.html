@@ -26,7 +26,7 @@
 
   <main>
     <!-- 배너 -->
-    <section class="lux-banner" style="background-image:url(/images/about/banner.jpg)">
+    <section class="lux-banner" data-slot-bg="about.banner" style="background-image:url(/images/about/banner.jpg)">
       <div class="lux-wrap"><h1 class="lux-h">About Us</h1></div>
     </section>
 
@@ -39,8 +39,8 @@
         <a class="lux-btn" href="/booking">Book Now !</a>
       </div>
       <div class="lux-welcome-imgs">
-        <img src="/images/about/welcome-1.jpg" alt="Stylist showing a client color swatches" width="750" height="1125" />
-        <img src="/images/about/welcome-2.jpg" alt="Stylist blow-drying a client's hair" width="750" height="1124" />
+        <img data-slot="about.welcome1" src="/images/about/welcome-1.jpg" alt="Stylist showing a client color swatches" width="750" height="1125" />
+        <img data-slot="about.welcome2" src="/images/about/welcome-2.jpg" alt="Stylist blow-drying a client's hair" width="750" height="1124" />
       </div>
     </section>
 
@@ -68,7 +68,7 @@
     </section>
 
     <!-- Strands of Perfection -->
-    <section class="lux-strands" style="background-image:url(/images/about/strands.jpg)">
+    <section class="lux-strands" data-slot-bg="about.strands" style="background-image:url(/images/about/strands.jpg)">
       <div class="lux-strands-box">
         <p class="lux-eyebrow">Strands of Perfection</p>
         <h2 class="lux-h">Confidence begins with a great hairstyle</h2>
@@ -78,11 +78,11 @@
     </section>
 
     <!-- 브랜드 -->
-    <section class="lux-brands">
+    <section class="lux-brands" data-hide-empty="brands">
       <div class="lux-wrap">
         <p class="lux-eyebrow center">Products We Use</p>
         <h2 class="lux-h center">Brands We Use</h2>
-        <div class="lux-brand-row">
+        <div class="lux-brand-row" data-list="brands">
           <img src="/images/brands/1.png" alt="Beauty" width="639" height="191" loading="lazy" />
           <img src="/images/brands/2.png" alt="Aloplex" width="653" height="152" loading="lazy" />
           <img class="brand-tall" src="/images/brands/3.png" alt="Amvlon" width="607" height="285" loading="lazy" />
@@ -101,7 +101,7 @@
         <p class="lux-open-days">Monday - Saturday<br />Sunday - Closed</p>
         <a class="lux-btn" href="/booking">Book Your Visit</a>
       </div>
-      <div class="lux-open-bg" style="background-image:url(/images/about/hours-bg.jpg)"></div>
+      <div class="lux-open-bg" data-slot-bg="about.hours" style="background-image:url(/images/about/hours-bg.jpg)"></div>
     </section>
   </main>
 

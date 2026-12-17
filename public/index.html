@@ -30,7 +30,7 @@
   <main>
     <!-- 히어로 -->
     <section class="lux-hero">
-      <img class="lux-hero-img" src="/images/home/hero.jpg" alt="" width="1456" height="816" fetchpriority="high" />
+      <img class="lux-hero-img" data-slot="home.hero" src="/images/home/hero.jpg" alt="" width="1456" height="816" fetchpriority="high" />
       <div class="lux-hero-text">
         <p class="lux-eyebrow">A cut above the rest</p>
         <h1>Unlock your true Glamour Potential</h1>
@@ -59,7 +59,7 @@
     </section>
 
     <!-- 룩북 -->
-    <section id="lookbook" class="lux-wrap">
+    <section id="lookbook" class="lux-wrap" data-hide-empty="lookbook">
       <div class="lux-intro lux-intro-tight">
         <div>
           <p class="lux-eyebrow">Elevating Beauty</p>
@@ -67,7 +67,7 @@
         </div>
         <p>Founded on the principles of excellence and creativity, Posh Salon has been serving the Irvine community with dedication and passion. Our lead stylist, with over 15 years in the industry, brings a wealth of knowledge and skill to our salon. We believe in continuous learning and innovation, ensuring we stay ahead of the latest trends and techniques in hair and beauty.</p>
       </div>
-      <div class="lux-gallery" id="lookbook-grid">
+      <div class="lux-gallery" id="lookbook-grid" data-list="lookbook">
         <button type="button" class="lux-shot g1" data-index="0" aria-label="View photo 1 of 4: Long blonde layered hair being cut"><img src="/images/lookbook/1.jpg" alt="Long blonde layered hair being cut" width="800" height="800" loading="lazy" /></button>
         <button type="button" class="lux-shot g2" data-index="1" aria-label="View photo 2 of 4: Soft blonde balayage waves"><img src="/images/lookbook/2.jpg" alt="Soft blonde balayage waves" width="786" height="787" loading="lazy" /></button>
         <button type="button" class="lux-shot g3" data-index="2" aria-label="View photo 3 of 4: Curling iron styling golden curls"><img src="/images/lookbook/3.jpg" alt="Curling iron styling golden curls" width="800" height="800" loading="lazy" /></button>
@@ -76,11 +76,11 @@
     </section>
 
     <!-- 브랜드 -->
-    <section class="lux-brands">
+    <section class="lux-brands" data-hide-empty="brands">
       <div class="lux-wrap">
         <p class="lux-eyebrow center">Products We Use</p>
         <h2 class="lux-h center">Brands We Use</h2>
-        <div class="lux-brand-row">
+        <div class="lux-brand-row" data-list="brands">
           <img src="/images/brands/1.png" alt="Beauty" width="639" height="191" loading="lazy" />
           <img src="/images/brands/2.png" alt="Aloplex" width="653" height="152" loading="lazy" />
           <img class="brand-tall" src="/images/brands/3.png" alt="Amvlon" width="607" height="285" loading="lazy" />
@@ -103,7 +103,7 @@
         </ul>
         <a class="lux-btn" href="/booking">Pamper Yourself</a>
       </div>
-      <img class="lux-split-img" src="/images/home/destination.jpg" alt="Stylist cutting long brown hair" width="800" height="1600" loading="lazy" />
+      <img class="lux-split-img" data-slot="home.destination" src="/images/home/destination.jpg" alt="Stylist cutting long brown hair" width="800" height="1600" loading="lazy" />
     </section>
 
     <!-- 영상 -->
@@ -116,7 +116,7 @@
           <p>Our dedication to excellence is reflected in our outstanding reviews on Yelp and other platforms. Clients consistently praise our skilled stylists, friendly atmosphere, and top-notch services.</p>
         </div>
         <div class="lux-video-media" id="video-media">
-          <img src="/images/home/video-bg.jpg" alt="" width="1800" height="900" loading="lazy" />
+          <img data-slot="home.video" src="/images/home/video-bg.jpg" alt="" width="1800" height="900" loading="lazy" />
           <button type="button" class="lux-play" id="play-video" aria-label="Play video">
             <img src="/images/video-thumb.png" alt="" width="706" height="706" />
           </button>
@@ -124,13 +124,13 @@
         </div>
       </div>
       <div class="lux-book-photo">
-        <img src="/images/home/book.jpg" alt="Stylist trimming hair with comb and scissors" width="1200" height="750" loading="lazy" />
+        <img data-slot="home.book" src="/images/home/book.jpg" alt="Stylist trimming hair with comb and scissors" width="1200" height="750" loading="lazy" />
         <a class="lux-btn" href="/booking">Book Appointment</a>
       </div>
     </section>
 
     <!-- CTA 배너 -->
-    <section class="lux-cta">
+    <section class="lux-cta" data-slot-bg="home.cta">
       <div class="lux-wrap">
         <h2 class="lux-h">Transforming your look one appointment at a time</h2>
         <a class="lux-cta-link" href="/booking">

@@ -8,3 +8,7 @@ database_name = "posh-salon-bookings"
 # `npx wrangler d1 create posh-salon-bookings` 실행 후 나오는 database_id 로 바꿔 주세요
 database_id = "5dc163fe-5119-4af3-86ba-2eb32c7fb3cd"
 migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "posh-salon-media"

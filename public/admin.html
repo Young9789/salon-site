@@ -15,6 +15,7 @@
       <nav class="nav admin-tabs" id="tabs" hidden aria-label="Admin">
         <button type="button" class="tab" data-tab="bookings" aria-selected="true">Bookings</button>
         <button type="button" class="tab" data-tab="menu" aria-selected="false">Menu &amp; prices</button>
+        <button type="button" class="tab" data-tab="images" aria-selected="false">Images</button>
       </nav>
       <button class="btn sm ghost header-book" id="logout" type="button" hidden>Log out</button>
     </div>
@@ -67,6 +68,16 @@
         <p class="banner" id="svc-banner" role="status" hidden></p>
         <div id="svc-list"></div>
       </section>
+
+      <!-- ── 이미지 ── -->
+      <section id="tab-images" class="admin-section" hidden>
+        <div class="admin-bar"><h1>Website images</h1></div>
+        <p class="hint-text">Replace photos on the Home and About pages, and manage the lookbook and brand logos.
+          JPG, PNG or WebP only. Large photos are resized automatically, and you'll see a preview before anything is saved.</p>
+        <p class="banner" id="img-banner" role="status" hidden></p>
+        <div id="img-root"><p class="empty">Loading…</p></div>
+        <input type="file" id="img-file" accept="image/jpeg,image/png,image/webp" hidden />
+      </section>
     </div>
   </main>
 
@@ -117,6 +128,17 @@
       <label class="field"><span>Reason <small class="field-note">(optional, staff only)</small></span><input name="reason" maxlength="100" placeholder="e.g. Lunch, appointment" /></label>
       <p class="error" role="alert"></p>
       <div class="dlg-actions"><button class="btn sm ghost" value="cancel" formnovalidate type="submit">Cancel</button><button class="btn sm" value="save" type="submit">Block</button></div>
+    </form>
+  </dialog>
+
+  <!-- 이미지 미리보기·저장 -->
+  <dialog id="dlg-image" class="dlg dlg-wide">
+    <form method="dialog" id="form-image">
+      <h2 id="img-dlg-title">Preview</h2>
+      <p class="dlg-sub" id="img-dlg-sub"></p>
+      <div id="img-previews" class="img-previews"></div>
+      <p class="error" role="alert"></p>
+      <div class="dlg-actions"><button class="btn sm ghost" value="cancel" formnovalidate type="submit">Cancel</button><button class="btn sm" value="save" type="submit" id="img-save">Save</button></div>
     </form>
   </dialog>
 

@@ -47,7 +47,7 @@ function showLogin(notice) {
   $("login").hidden = false;
   $("tabs").hidden = true;
   $("logout").hidden = true;
-  $("tab-bookings").hidden = $("tab-menu").hidden = true;
+  $("tab-bookings").hidden = $("tab-menu").hidden = $("tab-images").hidden = true;
   $("login-notice").textContent = notice || "";
   $("login-notice").hidden = !notice;
   $("login").pw.value = "";
@@ -63,8 +63,10 @@ function switchTab(name) {
   document.querySelectorAll("#tabs .tab").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.tab === name)));
   $("tab-bookings").hidden = name !== "bookings";
   $("tab-menu").hidden = name !== "menu";
+  $("tab-images").hidden = name !== "images";
   if (name === "bookings") loadBookings();
-  else loadServices();
+  else if (name === "menu") loadServices();
+  else loadImages();
 }
 document.querySelectorAll("#tabs .tab").forEach((t) => t.addEventListener("click", () => switchTab(t.dataset.tab)));
 
@@ -449,6 +451,255 @@ $("svc-add").addEventListener("submit", async (e) => {
     await loadServices();
   } catch (err) {
     if (!(err instanceof AuthError)) banner("svc-banner", err.message);
+  }
+});
+
+// ── 웹사이트 이미지 ──
+const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const MAX_ORIGINAL_BYTES = 15 * 1024 * 1024; // 고르는 원본 파일 한도 (줄인 뒤 서버 한도는 5MB)
+let imgData = null;
+let pending = null; // { slot, replaceId, files: [{ blob, url, width, height, origBytes, name }] }
+
+const kb = (n) => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+
+async function loadImages() {
+  banner("img-banner", "");
+  $("img-root").setAttribute("aria-busy", "true");
+  try {
+    imgData = await api("/api/admin/images");
+    renderImages();
+  } catch (err) {
+    if (err instanceof AuthError) return;
+    imgData = null;
+    $("img-root").innerHTML = "";
+    banner("img-banner", `Couldn't load images: ${err.message}`);
+  } finally {
+    $("img-root").removeAttribute("aria-busy");
+  }
+}
+
+function renderImages() {
+  const d = imgData;
+  if (!d.storage) banner("img-banner", "Image storage isn't connected yet, so uploads won't work.", "warn");
+  const slotCard = (s) => `
+    <div class="img-card">
+      <div class="img-thumb ${s.kind === "bg" ? "wide" : ""}"><img src="${esc(s.current?.src || s.defaultSrc)}" alt="" loading="lazy" /></div>
+      <div class="img-info">
+        <b>${esc(s.label)}</b>
+        <span class="tag ${s.current ? "tag-custom" : ""}">${s.current ? "Custom" : "Original"}</span>
+      </div>
+      <div class="img-btns">
+        <button class="btn sm" type="button" data-pick-slot="${s.slot}">Replace</button>
+        ${s.current ? `<button class="btn sm ghost" type="button" data-reset="${s.current.id}" data-label="${esc(s.label)}">Use original</button>` : ""}
+      </div>
+    </div>`;
+  const listBlock = (name, list) => `
+    <div class="img-group">
+      <div class="img-group-head">
+        <h2>${esc(list.label)} <small>${list.items.length} / ${list.max}</small></h2>
+        <button class="btn sm" type="button" data-add="${name}" ${list.items.length >= list.max ? "disabled" : ""}>+ Add ${name === "brands" ? "logos" : "photos"}</button>
+      </div>
+      ${list.items.length ? "" : `<p class="empty">No images yet — this section is hidden on the website until you add one.</p>`}
+      <div class="img-list ${name === "brands" ? "logos" : ""}">
+        ${list.items
+          .map(
+            (it, i) => `
+          <div class="img-item">
+            <div class="img-thumb"><img src="${esc(it.src)}" alt="" loading="lazy" /><span class="img-num">${i + 1}</span></div>
+            <input class="img-alt" value="${esc(it.alt)}" placeholder="Description" maxlength="150" aria-label="Description for image ${i + 1}" data-alt="${it.id}" />
+            <div class="img-item-btns">
+              <button class="icon-btn" type="button" data-move-img="${name}:${it.id}:-1" aria-label="Move earlier" ${i === 0 ? "disabled" : ""}>←</button>
+              <button class="icon-btn" type="button" data-move-img="${name}:${it.id}:1" aria-label="Move later" ${i === list.items.length - 1 ? "disabled" : ""}>→</button>
+              <button class="icon-btn" type="button" data-replace-item="${name}:${it.id}" aria-label="Replace image ${i + 1}">⟳</button>
+              <button class="icon-btn danger" type="button" data-del-img="${it.id}" aria-label="Delete image ${i + 1}">✕</button>
+            </div>
+          </div>`
+          )
+          .join("")}
+      </div>
+    </div>`;
+  const byPage = (page) => d.slots.filter((s) => s.page === page).map(slotCard).join("");
+  $("img-root").innerHTML = `
+    <div class="img-group"><h2>Home page</h2><div class="img-grid">${byPage("Home")}</div></div>
+    ${listBlock("lookbook", d.lists.lookbook)}
+    ${listBlock("brands", d.lists.brands)}
+    <div class="img-group"><h2>About page</h2><div class="img-grid">${byPage("About")}</div></div>`;
+}
+
+// 파일 고르기 → 줄이기 → 미리보기
+function pickFiles(slot, { replaceId = null, multiple = false } = {}) {
+  pending = { slot, replaceId, multiple, files: [] };
+  const input = $("img-file");
+  input.multiple = multiple;
+  input.value = "";
+  input.click();
+}
+
+// 큰 사진은 긴 변 기준으로 줄이고 WebP(안 되면 JPEG/PNG)로 압축
+async function shrink(file, { maxEdge, keepAlpha }) {
+  let bmp;
+  try {
+    bmp = await createImageBitmap(file);
+  } catch {
+    throw new Error(`"${file.name}" couldn't be opened. Please choose a JPG, PNG or WebP image.`);
+  }
+  const scale = Math.min(1, maxEdge / Math.max(bmp.width, bmp.height));
+  const w = Math.max(1, Math.round(bmp.width * scale));
+  const h = Math.max(1, Math.round(bmp.height * scale));
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(bmp, 0, 0, w, h);
+  bmp.close?.();
+  const toBlob = (type, q) => new Promise((r) => canvas.toBlob(r, type, q));
+  for (const q of [0.86, 0.75, 0.62]) {
+    let blob = await toBlob("image/webp", q);
+    // WebP 저장을 지원하지 않는 브라우저(일부 Safari)는 PNG를 돌려주므로 다른 형식으로
+    if (!blob || blob.type !== "image/webp") blob = keepAlpha ? await toBlob("image/png") : await toBlob("image/jpeg", q);
+    if (blob && blob.size <= imgData.maxBytes) return { blob, width: w, height: h };
+  }
+  throw new Error(`"${file.name}" is still too large after resizing. Please choose a smaller image.`);
+}
+
+$("img-file").addEventListener("change", async (e) => {
+  const files = [...e.target.files];
+  if (!files.length || !pending) return;
+  const list = imgData.lists[pending.slot];
+  if (list && !pending.replaceId && list.items.length + files.length > list.max) {
+    banner("img-banner", `You can add ${list.max - list.items.length} more image(s) to ${list.label.toLowerCase()}.`);
+    return;
+  }
+  banner("img-banner", "Preparing preview…", "ok");
+  const isLogo = pending.slot === "brands";
+  try {
+    for (const f of files) {
+      if (!ALLOWED_TYPES.includes(f.type)) throw new Error(`"${f.name}" isn't a JPG, PNG or WebP image.`);
+      if (f.size > MAX_ORIGINAL_BYTES) throw new Error(`"${f.name}" is ${kb(f.size)}. Please choose a file under ${kb(MAX_ORIGINAL_BYTES)}.`);
+      const r = await shrink(f, { maxEdge: isLogo ? 1000 : 2000, keepAlpha: isLogo || f.type === "image/png" });
+      pending.files.push({ ...r, url: URL.createObjectURL(r.blob), origBytes: f.size, name: f.name, alt: "" });
+    }
+  } catch (err) {
+    pending.files.forEach((x) => URL.revokeObjectURL(x.url));
+    banner("img-banner", err.message);
+    return;
+  }
+  banner("img-banner", "");
+  openPreview();
+});
+
+function openPreview() {
+  const slotDef = imgData.slots.find((s) => s.slot === pending.slot);
+  const list = imgData.lists[pending.slot];
+  const current = slotDef
+    ? slotDef.current?.src || slotDef.defaultSrc
+    : pending.replaceId
+      ? list.items.find((i) => i.id === pending.replaceId)?.src
+      : null;
+  const currentAlt = pending.replaceId ? list?.items.find((i) => i.id === pending.replaceId)?.alt || "" : slotDef?.current?.alt || "";
+  $("img-dlg-title").textContent = slotDef ? `Replace: ${slotDef.label}` : pending.replaceId ? `Replace image in ${list.label}` : `Add to ${list.label}`;
+  $("img-dlg-sub").textContent = "Check the preview. Nothing changes on the website until you press Save.";
+  $("img-previews").innerHTML = pending.files
+    .map(
+      (f, i) => `
+    <div class="img-preview">
+      ${current ? `<figure><img src="${esc(current)}" alt="" /><figcaption>Now</figcaption></figure><span class="arrow" aria-hidden="true">→</span>` : ""}
+      <figure><img src="${f.url}" alt="" /><figcaption>New · ${f.width}×${f.height} · ${kb(f.blob.size)}${f.origBytes > f.blob.size ? ` <s>${kb(f.origBytes)}</s>` : ""}</figcaption></figure>
+      <label class="field"><span>Description <small class="field-note">(for screen readers &amp; search)</small></span>
+        <input data-pv-alt="${i}" maxlength="150" value="${esc(pending.files.length === 1 ? currentAlt : "")}" placeholder="e.g. Soft balayage waves" /></label>
+    </div>`
+    )
+    .join("");
+  $("img-save").textContent = pending.files.length > 1 ? `Save ${pending.files.length} images` : "Save";
+  $("dlg-image").showModal();
+}
+$("dlg-image").addEventListener("close", () => {
+  pending?.files.forEach((f) => URL.revokeObjectURL(f.url));
+  pending = null;
+});
+
+async function uploadImage(blob, params) {
+  let res;
+  try {
+    res = await fetch(`/api/admin/images?${new URLSearchParams(params)}`, { method: "POST", headers: { "content-type": blob.type }, body: blob });
+  } catch {
+    throw new Error("Can't reach the server. Check your connection and try again.");
+  }
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401) {
+    showLogin("Your session has expired. Please log in again.");
+    throw new AuthError(data.error || "Not logged in");
+  }
+  if (!res.ok) throw new Error(data.error || `Upload failed (${res.status}).`);
+  return data;
+}
+
+wireDialog($("dlg-image"), async (form) => {
+  const files = pending.files;
+  const btn = $("img-save");
+  for (let i = 0; i < files.length; i++) {
+    if (files[i].done) continue; // 여러 장 중 일부 실패 후 다시 저장할 때 중복 업로드 방지
+    if (files.length > 1) btn.textContent = `Uploading ${i + 1} of ${files.length}…`;
+    const alt = form.querySelector(`[data-pv-alt="${i}"]`).value.trim();
+    const params = { slot: pending.slot, alt };
+    if (pending.replaceId) params.replace = pending.replaceId;
+    await uploadImage(files[i].blob, params);
+    files[i].done = true;
+  }
+  const n = files.length;
+  await loadImages();
+  banner("img-banner", n > 1 ? `${n} images saved. The website is updated.` : "Saved. The website now shows the new image.", "ok");
+});
+
+// 버튼 동작
+$("img-root").addEventListener("click", async (e) => {
+  const t = e.target.closest("button");
+  if (!t || t.disabled) return;
+  if (t.dataset.pickSlot) return pickFiles(t.dataset.pickSlot);
+  if (t.dataset.add) return pickFiles(t.dataset.add, { multiple: true });
+  if (t.dataset.replaceItem) {
+    const [list, id] = t.dataset.replaceItem.split(":");
+    return pickFiles(list, { replaceId: Number(id) });
+  }
+  try {
+    if (t.dataset.reset) {
+      if (!confirm(`Go back to the original image for "${t.dataset.label}"?`)) return;
+      await api(`/api/admin/images/${t.dataset.reset}`, { method: "DELETE" });
+      await loadImages();
+      banner("img-banner", "Back to the original image.", "ok");
+    } else if (t.dataset.delImg) {
+      if (!confirm("Delete this image from the website?")) return;
+      await api(`/api/admin/images/${t.dataset.delImg}`, { method: "DELETE" });
+      await loadImages();
+      banner("img-banner", "Image deleted.", "ok");
+    } else if (t.dataset.moveImg) {
+      const [list, id, dir] = t.dataset.moveImg.split(":");
+      const ids = imgData.lists[list].items.map((x) => x.id);
+      const i = ids.indexOf(Number(id));
+      const j = i + Number(dir);
+      if (i < 0 || j < 0 || j >= ids.length) return;
+      [ids[i], ids[j]] = [ids[j], ids[i]];
+      t.disabled = true;
+      await api("/api/admin/images/reorder", { method: "POST", body: { list, ids } });
+      await loadImages();
+    }
+  } catch (err) {
+    if (!(err instanceof AuthError)) banner("img-banner", err.message);
+    else return;
+    t.disabled = false;
+  }
+});
+
+// 설명(대체 텍스트)은 입력칸을 벗어나면 저장
+$("img-root").addEventListener("change", async (e) => {
+  const input = e.target.closest("[data-alt]");
+  if (!input) return;
+  try {
+    await api(`/api/admin/images/${input.dataset.alt}`, { method: "PATCH", body: { alt: input.value } });
+    banner("img-banner", "Description saved.", "ok");
+  } catch (err) {
+    if (!(err instanceof AuthError)) banner("img-banner", err.message);
   }
 });
 

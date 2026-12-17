@@ -7,7 +7,10 @@ export async function onRequest({ request, env, next }) {
   if (path === "/api/admin/login") return next();
 
   // 다른 사이트에서 보낸 요청 차단 (SameSite 쿠키에 더한 이중 확인)
-  if (request.method !== "GET" && !String(request.headers.get("content-type") || "").includes("application/json")) {
+  // 일반 HTML 폼은 JSON이나 image/* 형식을 보낼 수 없으므로 이 두 형식만 허용 (이미지는 업로드 주소에서만)
+  const type = String(request.headers.get("content-type") || "").toLowerCase();
+  const isImageUpload = request.method === "POST" && path === "/api/admin/images" && /^image\/(jpeg|png|webp)\b/.test(type);
+  if (request.method !== "GET" && !type.includes("application/json") && !isImageUpload) {
     return json({ error: "Invalid request." }, 400);
   }
   try {
