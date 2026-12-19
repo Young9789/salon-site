@@ -103,12 +103,20 @@ $("logout").addEventListener("click", async () => {
 });
 
 // ── 예약 목록 ──
+// 오늘부터 며칠 뒤까지 (한 달은 온라인 예약 가능 기간인 30일 뒤까지 모두 포함)
+const RANGE_DAYS = { today: 0, week: 6, month: 30 };
+const setRange = (name) => {
+  $("from").value = todayLocal();
+  $("to").value = addDays(todayLocal(), RANGE_DAYS[name]);
+};
+// 지금 보고 있는 기간의 버튼을 강조 (날짜를 직접 고른 경우엔 모두 해제)
+const markRange = () =>
+  document.querySelectorAll("[data-range]").forEach((b) =>
+    b.setAttribute("aria-pressed", String($("from").value === todayLocal() && $("to").value === addDays(todayLocal(), RANGE_DAYS[b.dataset.range])))
+  );
 document.querySelectorAll("[data-range]").forEach((b) =>
   b.addEventListener("click", () => {
-    const t = todayLocal();
-    const r = { today: [t, t], tomorrow: [addDays(t, 1), addDays(t, 1)], week: [t, addDays(t, 6)] }[b.dataset.range];
-    $("from").value = r[0];
-    $("to").value = r[1];
+    setRange(b.dataset.range);
     loadBookings();
   })
 );
@@ -117,12 +125,9 @@ $("refresh").addEventListener("click", () => loadBookings());
 let bookingsById = new Map();
 let loadSeq = 0;
 async function loadBookings() {
-  if (!$("from").value) {
-    // 기본 범위: 오늘부터 7일
-    $("from").value = todayLocal();
-    $("to").value = addDays($("from").value, 6);
-  }
+  if (!$("from").value) setRange("week"); // 기본 범위: 일주일
   if (!$("to").value || $("to").value < $("from").value) $("to").value = $("from").value;
+  markRange();
   const seq = ++loadSeq;
   banner("bk-banner", "");
   $("list").setAttribute("aria-busy", "true");

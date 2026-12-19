@@ -523,3 +523,6 @@ details.terms p { margin: 6px 0 0; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 .toast.ok::before { content: "✓  "; color: #9fdcab; font-weight: 700; }
 .toast.error { background: var(--danger); }
+
+/* 예약 목록: 지금 보고 있는 기간 */
+.btn.ghost[data-range][aria-pressed="true"] { background: var(--ink); color: var(--bg) !important; }

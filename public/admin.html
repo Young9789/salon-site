@@ -38,9 +38,9 @@
       <section id="tab-bookings" class="admin-section" hidden>
         <div class="admin-bar">
           <h1>Bookings</h1>
-          <button class="btn sm ghost" data-range="today" type="button">Today</button>
-          <button class="btn sm ghost" data-range="tomorrow" type="button">Tomorrow</button>
-          <button class="btn sm ghost" data-range="week" type="button">7 days</button>
+          <button class="btn sm ghost" data-range="today" type="button" aria-pressed="false">Today</button>
+          <button class="btn sm ghost" data-range="week" type="button" aria-pressed="false">1 week</button>
+          <button class="btn sm ghost" data-range="month" type="button" aria-pressed="false">1 month</button>
           <span class="range"><input type="date" id="from" aria-label="From" /> – <input type="date" id="to" aria-label="To" /></span>
           <button class="btn sm" id="refresh" type="button">Show</button>
         </div>
