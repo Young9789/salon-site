@@ -182,12 +182,14 @@ const blockRow = (k) => `
     <div class="bk-actions"><button class="btn sm ghost" type="button" data-unblock="${k.id}">Unblock</button></div>
   </div>`;
 
+const CANCELLED_BY = { customer: "Cancelled by client (online)", customer_request: "Cancelled by client", staff: "Cancelled by salon" };
+
 const bookingRow = (b) => `
   <div class="bk ${b.status}">
     <div class="time">${time12(b.time)}<small>to ${time12(b.endTime)}</small></div>
     <div>
       <div class="who">${esc(b.name)}<a href="${telHref(b.phone)}">${esc(showPhone(b.phone))}</a></div>
-      <div class="meta">${esc(b.service_name)} · #${esc(b.code)}${b.source === "phone" ? '<span class="tag">Phone</span>' : '<span class="tag">Online</span>'}${b.status === "cancelled" && b.cancelled_by === "customer" ? '<span class="tag tag-client-cancel">Cancelled by client</span>' : ""}${b.email ? ` · <a href="mailto:${esc(b.email)}">${esc(b.email)}</a>` : ""}</div>
+      <div class="meta">${esc(b.service_name)} · #${esc(b.code)}${b.source === "phone" ? '<span class="tag">Phone</span>' : '<span class="tag">Online</span>'}${b.status === "cancelled" && CANCELLED_BY[b.cancelled_by] ? `<span class="tag tag-cancel">${CANCELLED_BY[b.cancelled_by]}</span>` : ""}${b.email ? ` · <a href="mailto:${esc(b.email)}">${esc(b.email)}</a>` : ""}</div>
       ${b.memo ? `<div class="memo">${esc(b.memo)}</div>` : ""}
     </div>
     <div class="bk-actions">
@@ -216,13 +218,12 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeStatu
 
 async function changeStatus(b, value, dd) {
   closeStatusMenus();
+  if (value === "cancelled") return openCancel(b);
   if (value === b.status) return;
-  if (value === "cancelled" && !confirm(`Cancel ${b.name}'s booking? The time slot will open up again.${b.email ? " The customer will be emailed." : ""}`)) return;
   const btn = dd.querySelector(".status-btn");
   btn.disabled = true;
   try {
-    const r = await api(`/api/admin/bookings/${b.id}`, { method: "PATCH", body: { status: value } });
-    if (r.emailed) banner("bk-banner", "Cancellation email sent to the customer.", "ok");
+    await api(`/api/admin/bookings/${b.id}`, { method: "PATCH", body: { status: value } });
     await loadBookings();
   } catch (err) {
     if (err instanceof AuthError) return;
@@ -289,6 +290,29 @@ function wireDialog(dlg, onSave) {
     }
   });
 }
+
+// 예약 취소: 고객 요청인지 매장 사정인지 선택. 이미 취소된 예약이면 그 구분만 고침
+let cancelTarget = null;
+function openCancel(b) {
+  if (b.status === "cancelled" && b.cancelled_by === "customer") return toast("The client cancelled this booking online.");
+  cancelTarget = b;
+  const again = b.status === "cancelled";
+  const f = $("form-cancel");
+  f.reset();
+  f.querySelector(".error").textContent = "";
+  if (again && b.cancelled_by) f.by.value = b.cancelled_by;
+  $("cancel-title").textContent = again ? "Who cancelled?" : "Cancel booking";
+  $("cancel-who").textContent = `${b.name} · ${b.service_name} · ${dateLabel(b.date)}, ${time12(b.time)}`;
+  $("cancel-note").textContent = again ? "" : `The time slot will open up again.${b.email ? " If email is set up, the client will be notified." : ""}`;
+  f.querySelector("[value=save]").textContent = again ? "Save" : "Cancel booking";
+  $("dlg-cancel").showModal();
+}
+wireDialog($("dlg-cancel"), async (f) => {
+  if (!f.by.value) throw new Error("Please choose who cancelled.");
+  const r = await api(`/api/admin/bookings/${cancelTarget.id}`, { method: "PATCH", body: { status: "cancelled", by: f.by.value } });
+  await loadBookings();
+  toast(r.emailed ? "Booking cancelled. The client was emailed." : cancelTarget.status === "cancelled" ? "Saved." : "Booking cancelled.");
+});
 
 // 전화 예약
 let services = [];

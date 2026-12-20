@@ -136,6 +136,22 @@
     </form>
   </dialog>
 
+  <!-- 예약 취소 -->
+  <dialog id="dlg-cancel" class="dlg">
+    <form method="dialog" id="form-cancel">
+      <h2 id="cancel-title">Cancel booking</h2>
+      <p class="dlg-sub" id="cancel-who"></p>
+      <fieldset class="pick-one">
+        <legend>Who is cancelling?</legend>
+        <label><input type="radio" name="by" value="customer_request" /><span><b>Client</b><small>The client asked to cancel, e.g. by phone</small></span></label>
+        <label><input type="radio" name="by" value="staff" /><span><b>Salon</b><small>We need to cancel, e.g. illness or schedule change</small></span></label>
+      </fieldset>
+      <p class="hint-text cancel-note" id="cancel-note"></p>
+      <p class="error" role="alert"></p>
+      <div class="dlg-actions"><button class="btn sm ghost" value="cancel" formnovalidate type="submit">Back</button><button class="btn sm danger" value="save" type="submit">Cancel booking</button></div>
+    </form>
+  </dialog>
+
   <!-- 시간 막기 -->
   <dialog id="dlg-block" class="dlg">
     <form method="dialog" id="form-block">

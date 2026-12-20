@@ -542,4 +542,12 @@ details.terms p { margin: 6px 0 0; }
 .manage-confirm div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .btn.danger { background: var(--danger); color: #fff !important; }
 .manage-help { font-size: 14px; color: var(--ink-2); }
-.tag-client-cancel { background: #fbe9e6; color: var(--danger); }
+.tag-cancel { background: #fbe9e6; color: var(--danger); }
+.pick-one { border: 0; padding: 0; margin: 0 0 14px; display: grid; gap: 8px; }
+.pick-one legend { font-weight: 600; font-size: 14px; margin-bottom: 8px; padding: 0; }
+.pick-one label { display: flex; align-items: center; gap: 12px; border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px; cursor: pointer; }
+.pick-one label:hover { border-color: var(--ink-2); }
+.pick-one label:has(input:checked) { border-color: var(--ink); background: var(--bg); }
+.pick-one input { width: 18px; height: 18px; accent-color: var(--ink); margin: 0; flex: none; }
+.pick-one small { display: block; color: var(--ink-2); font-size: 13px; }
+.cancel-note { margin: 0; }
