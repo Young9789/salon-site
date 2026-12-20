@@ -259,10 +259,21 @@ body.lb-open { overflow: hidden; }
 .lux .floating-book { background: var(--lux-tan); color: #000 !important; border-radius: 0; text-transform: uppercase; letter-spacing: 2px; font-family: var(--lux-sans); }
 
 /* 모바일 */
+.lux-nav a, .lux-header-book { white-space: nowrap; }
+@media (max-width: 1270px) {
+  .lux-nav { gap: 30px; margin-left: 40px; }
+  .lux-header-book { padding: 0 32px; }
+}
 @media (max-width: 1100px) {
   .lux-nav { gap: 30px; margin-left: 40px; }
   .lux-header-book { padding: 0 32px; }
   .lux-menu-inner { margin: 0 auto; width: min(980px, 100% - 60px); }
+}
+@media (max-width: 1040px) {
+  .lux-header { padding-left: 24px; }
+  .lux-nav { gap: 18px; margin-left: 24px; }
+  .lux-nav a { font-size: 15px; }
+  .lux-header-book { padding: 0 20px; font-size: 16px; }
 }
 @media (max-width: 900px) {
   body.lux { font-size: 17px; }

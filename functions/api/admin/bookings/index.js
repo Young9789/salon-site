@@ -3,7 +3,7 @@ import {
   json, readJson, toMin, toHHMM, isHHMM, isValidDate, getService, randomCode,
   normalizeUSPhone, normalizeEmail, noConflictSql,
 } from "../../../_lib/util.js";
-import { mailBookingConfirmed } from "../../../_lib/mail.js";
+import { mailBookingConfirmed, manageUrl } from "../../../_lib/mail.js";
 
 // GET /api/admin/bookings?from=YYYY-MM-DD&to=YYYY-MM-DD  — 기간 내 예약과 막힌 시간
 export async function onRequestGet({ request, env }) {
@@ -15,7 +15,7 @@ export async function onRequestGet({ request, env }) {
 
   const [b, k] = await env.DB.batch([
     env.DB.prepare(
-      `SELECT id, code, name, phone, email, service_id, service_name, date, start_min, end_min, memo, status, source, created_at
+      `SELECT id, code, name, phone, email, service_id, service_name, date, start_min, end_min, memo, status, source, cancelled_by, created_at
        FROM bookings WHERE date BETWEEN ? AND ? ORDER BY date, start_min`
     ).bind(from, to),
     env.DB.prepare("SELECT id, date, start_min, end_min, reason FROM blocks WHERE date BETWEEN ? AND ? ORDER BY date, start_min").bind(from, to),
@@ -63,7 +63,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   if (res.meta.changes !== 1) return json({ error: "That time overlaps another booking or a blocked time." }, 409);
 
   if (email) {
-    waitUntil(mailBookingConfirmed(env, { code, name, email, service_name: service.name, designer_name: STYLIST.name, date, start_min: start, end_min: end }));
+    waitUntil(mailBookingConfirmed(env, { code, name, email, service_name: service.name, designer_name: STYLIST.name, date, start_min: start, end_min: end, manageUrl: manageUrl(request, code) }));
   }
   return json({ ok: true, code }, 201);
 }

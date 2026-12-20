@@ -1,3 +1,4 @@
+import { BOOKING } from "./config.js";
 import { getSettings } from "./settings.js";
 import { toHHMM, formatUSPhone } from "./util.js";
 
@@ -55,6 +56,13 @@ const detailLines = (b) => [
 ];
 const storeReply = (env, SALON) => env.STORE_EMAIL || SALON.email || undefined;
 
+// 온라인 취소 안내 (manageUrl: 예약 확인·취소 페이지 주소)
+const manageLines = (b, SALON) =>
+  b.manageUrl
+    ? [`To cancel, visit <a href="${esc(b.manageUrl)}">${esc(b.manageUrl)}</a> up to ${BOOKING.cancelCutoffHours} hours before your appointment.`, `To change the time, or to cancel later than that, please call us at ${esc(SALON.phone)}.`]
+    : [`To change or cancel, please call us at ${esc(SALON.phone)}.`];
+export const manageUrl = (request, code) => `${new URL(request.url).origin}/manage?code=${encodeURIComponent(code)}`;
+
 // 고객: 예약 확인
 export const mailBookingConfirmed = async (env, b) => {
   const SALON = await salonOf(env);
@@ -62,7 +70,7 @@ export const mailBookingConfirmed = async (env, b) => {
     to: b.email,
     replyTo: storeReply(env, SALON),
     subject: `Your appointment at ${SALON.name} is confirmed`,
-    lines: [`Hi ${esc(b.name)},`, "", `Thank you for booking with ${esc(SALON.name)}. Here are your appointment details:`, "", ...detailLines(b), "", `To change or cancel, please call us at ${esc(SALON.phone)}.`, "We look forward to seeing you!"],
+    lines: [`Hi ${esc(b.name)},`, "", `Thank you for booking with ${esc(SALON.name)}. Here are your appointment details:`, "", ...detailLines(b), "", ...manageLines(b, SALON), "We look forward to seeing you!"],
   }, SALON);
 };
 
@@ -87,6 +95,15 @@ export const mailBookingCancelled = async (env, b) => {
     lines: [`Hi ${esc(b.name)},`, "", "Your appointment below has been cancelled:", "", ...detailLines(b), "", `To book a new time, visit our website or call ${esc(SALON.phone)}.`],
   }, SALON);
 };
+
+// 매장: 고객이 온라인으로 취소함
+export const mailStoreCancelled = async (env, b) =>
+  send(env, {
+    to: env.STORE_EMAIL,
+    replyTo: b.email || undefined,
+    subject: `Cancelled by client: ${b.name} – ${whenText(b.date, b.start_min)}`,
+    lines: ["A client cancelled their booking online. The time is open again.", "", `<b>Name:</b> ${esc(b.name)}`, `<b>Phone:</b> ${esc(formatUSPhone(b.phone))}`, ...detailLines(b)],
+  }, await salonOf(env));
 
 // 매장: 새 온라인 예약 알림
 export const mailStoreNewBooking = async (env, b) =>

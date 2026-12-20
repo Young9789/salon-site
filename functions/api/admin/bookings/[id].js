@@ -37,10 +37,13 @@ export async function onRequestPatch({ request, env, params, waitUntil }) {
   let res;
   if (b.status === "cancelled" && body.status !== "cancelled") {
     // 취소된 예약을 되살릴 때는 그사이 다른 예약이 들어왔는지 확인
-    res = await env.DB.prepare(`UPDATE bookings SET status = ?5 WHERE id = ?4 AND ${noConflictSql(1, 2, 3, 4)}`)
+    res = await env.DB.prepare(`UPDATE bookings SET status = ?5, cancelled_by = NULL, cancelled_at = NULL WHERE id = ?4 AND ${noConflictSql(1, 2, 3, 4)}`)
       .bind(b.date, b.start_min, b.end_min, id, body.status)
       .run();
     if (res.meta.changes !== 1) return json({ error: "Can't restore: that time is now taken by another booking or blocked." }, 409);
+  } else if (body.status === "cancelled") {
+    // 이미 취소된 예약이면 누가 취소했는지 기록을 그대로 둠
+    await env.DB.prepare("UPDATE bookings SET status = 'cancelled', cancelled_by = 'staff', cancelled_at = datetime('now') WHERE id = ? AND status != 'cancelled'").bind(id).run();
   } else {
     await env.DB.prepare("UPDATE bookings SET status = ? WHERE id = ?").bind(body.status, id).run();
   }

@@ -270,7 +270,7 @@ function showDone(b) {
         <dt>Stylist</dt><dd>${esc(b.stylist)}</dd>
         <dt>When</dt><dd>${dateLabel(b.date)}, ${time12(b.time)}</dd>
       </dl>
-      <p class="note">${cfg.emailEnabled ? `A confirmation email is on its way to <b>${esc(b.email)}</b>.<br />` : "Please take a screenshot of this page for your records.<br />"}To change or cancel, please call us at <a href="${telHref(cfg.salon.phone)}">${esc(cfg.salon.phone)}</a>.</p>
+      <p class="note">${cfg.emailEnabled ? `A confirmation email is on its way to <b>${esc(b.email)}</b>.<br />` : "Please take a screenshot of this page for your records.<br />"}You can <a href="/manage?code=${encodeURIComponent(b.code)}">cancel online</a> up to ${cfg.booking.cancelCutoffHours} hours before your appointment. To change the time, please call us at <a href="${telHref(cfg.salon.phone)}">${esc(cfg.salon.phone)}</a>.</p>
       <a class="btn" href="/">Back to home</a>
     </div>`;
   window.scrollTo({ top: 0, behavior: "smooth" });

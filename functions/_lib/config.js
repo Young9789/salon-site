@@ -36,6 +36,7 @@ export const BOOKING = {
   slotMinutes: 30,        // 예약 시간 간격
   windowDays: 30,         // 오늘부터 며칠 뒤까지 예약 가능
   minLeadMinutes: 60,     // 지금으로부터 최소 몇 분 뒤부터 예약 가능
+  cancelCutoffHours: 24,  // 고객 온라인 취소 마감 (예약 몇 시간 전까지). 바꾸면 이용약관·안내 문구도 같이 수정
 };
 
 // 근무 스타일리스트 (1명). 같은 시간에는 예약 1건만 받습니다.

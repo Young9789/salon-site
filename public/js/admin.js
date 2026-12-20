@@ -187,7 +187,7 @@ const bookingRow = (b) => `
     <div class="time">${time12(b.time)}<small>to ${time12(b.endTime)}</small></div>
     <div>
       <div class="who">${esc(b.name)}<a href="${telHref(b.phone)}">${esc(showPhone(b.phone))}</a></div>
-      <div class="meta">${esc(b.service_name)} · #${esc(b.code)}${b.source === "phone" ? '<span class="tag">Phone</span>' : '<span class="tag">Online</span>'}${b.email ? ` · <a href="mailto:${esc(b.email)}">${esc(b.email)}</a>` : ""}</div>
+      <div class="meta">${esc(b.service_name)} · #${esc(b.code)}${b.source === "phone" ? '<span class="tag">Phone</span>' : '<span class="tag">Online</span>'}${b.status === "cancelled" && b.cancelled_by === "customer" ? '<span class="tag tag-client-cancel">Cancelled by client</span>' : ""}${b.email ? ` · <a href="mailto:${esc(b.email)}">${esc(b.email)}</a>` : ""}</div>
       ${b.memo ? `<div class="memo">${esc(b.memo)}</div>` : ""}
     </div>
     <div class="bk-actions">

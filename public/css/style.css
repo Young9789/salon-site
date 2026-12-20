@@ -526,3 +526,20 @@ details.terms p { margin: 6px 0 0; }
 
 /* 예약 목록: 지금 보고 있는 기간 */
 .btn.ghost[data-range][aria-pressed="true"] { background: var(--ink); color: var(--bg) !important; }
+
+/* ── 고객 예약 확인·취소 ── */
+.manage-wrap { max-width: 560px; }
+.manage-wrap .btn { width: 100%; }
+.manage-results { scroll-margin-top: 120px; }
+.manage-results:focus { outline: none; }
+.manage-result h2 .tag { font-size: 12px; margin: 0 0 0 auto; padding: 3px 8px; }
+.manage-result dl { display: grid; grid-template-columns: 110px 1fr; gap: 10px; margin: 0 0 18px; }
+.manage-result dt { color: var(--ink-2); }
+.manage-result dd { margin: 0; font-weight: 600; }
+.manage-result .note { font-size: 14px; color: var(--ink-2); margin: 0 0 16px; }
+.manage-confirm { background: #fff4f2; border: 1px solid #e7b7ae; border-radius: 12px; padding: 16px; }
+.manage-confirm p { margin: 0 0 14px; font-weight: 600; }
+.manage-confirm div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.btn.danger { background: var(--danger); color: #fff !important; }
+.manage-help { font-size: 14px; color: var(--ink-2); }
+.tag-client-cancel { background: #fbe9e6; color: var(--danger); }

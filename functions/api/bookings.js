@@ -3,7 +3,7 @@ import {
   json, readJson, toMin, toHHMM, isHHMM, getService, availableStarts, randomCode,
   normalizeUSPhone, normalizeEmail, noConflictSql,
 } from "../_lib/util.js";
-import { mailBookingConfirmed, mailStoreNewBooking } from "../_lib/mail.js";
+import { mailBookingConfirmed, mailStoreNewBooking, manageUrl } from "../_lib/mail.js";
 
 // POST /api/bookings  — 고객 온라인 예약
 export async function onRequestPost({ request, env, waitUntil }) {
@@ -45,7 +45,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     .run();
   if (res.meta.changes !== 1) return json({ error: "Someone just booked that time. Please choose another time." }, 409);
 
-  const booking = { code, name, phone, email, memo, service_name: service.name, designer_name: STYLIST.name, date, start_min: start, end_min: end };
+  const booking = { code, name, phone, email, memo, service_name: service.name, designer_name: STYLIST.name, date, start_min: start, end_min: end, manageUrl: manageUrl(request, code) };
   waitUntil(Promise.all([mailBookingConfirmed(env, booking), mailStoreNewBooking(env, booking)]));
 
   return json({
