@@ -5,7 +5,7 @@ import {
 } from "../../../_lib/util.js";
 import { mailBookingConfirmed, manageUrl } from "../../../_lib/mail.js";
 
-// GET /api/admin/bookings?from=YYYY-MM-DD&to=YYYY-MM-DD  — 기간 내 예약과 막힌 시간
+// GET /api/admin/bookings?from=YYYY-MM-DD&to=YYYY-MM-DD  — bookings and blocked times in the range
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
   const from = url.searchParams.get("from");
@@ -24,9 +24,9 @@ export async function onRequestGet({ request, env }) {
   return json({ bookings: b.results.map(withTimes), blocks: k.results.map(withTimes) });
 }
 
-// POST /api/admin/bookings  — 전화 예약 등록
+// POST /api/admin/bookings  — add a phone booking
 // { name, phone, email?, service, date, time, duration?, memo? }
-// 관리자는 영업시간·예약 가능 기간과 상관없이 등록할 수 있고, 다른 예약·막힌 시간과 겹치면 안 됨
+// The admin can add bookings regardless of business hours or the booking window, but they must not overlap other bookings or blocked times
 export async function onRequestPost({ request, env, waitUntil }) {
   const body = await readJson(request);
   if (!body) return json({ error: "Invalid request." }, 400);

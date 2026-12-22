@@ -1,12 +1,12 @@
 import { json, readJson, listServices } from "../../../_lib/util.js";
 import { validateService } from "../../../_lib/validate-service.js";
 
-// GET /api/admin/services — 숨긴 항목 포함 전체 메뉴
+// GET /api/admin/services — full menu including hidden items
 export async function onRequestGet({ env }) {
   return json({ services: await listServices(env.DB, { includeHidden: true }) });
 }
 
-// POST /api/admin/services — 메뉴 추가
+// POST /api/admin/services — add a service
 export async function onRequestPost({ request, env }) {
   const body = await readJson(request);
   if (!body) return json({ error: "Invalid request." }, 400);

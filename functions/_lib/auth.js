@@ -1,8 +1,8 @@
 import { ADMIN_SESSION_HOURS, LOGIN_MAX_FAILURES, LOGIN_LOCK_MINUTES } from "./config.js";
 import { sha256Hex, safeEqual } from "./util.js";
 
-// 관리자 로그인은 비밀번호를 브라우저에 저장하지 않고,
-// 서버가 발급한 무작위 세션 토큰을 HttpOnly 쿠키로만 주고받습니다. (DB에는 토큰의 해시만 저장)
+// Admin login never stores the password in the browser;
+// only a random session token issued by the server is exchanged, via an HttpOnly cookie. (The DB stores only the token's hash)
 const COOKIE = "posh_admin";
 const nowSec = () => Math.floor(Date.now() / 1000);
 
@@ -20,7 +20,7 @@ const cookieHeader = (value, maxAge) =>
 
 export const clientIp = (request) => request.headers.get("cf-connecting-ip") || "local";
 
-// 최근 LOGIN_LOCK_MINUTES 동안 실패가 LOGIN_MAX_FAILURES번 이상이면 남은 대기 시간(초), 아니면 0
+// Seconds left to wait if there were LOGIN_MAX_FAILURES or more failures in the last LOGIN_LOCK_MINUTES, otherwise 0
 export async function lockedFor(db, ip) {
   const since = nowSec() - LOGIN_LOCK_MINUTES * 60;
   const row = await db
@@ -35,16 +35,16 @@ export async function recordFailure(db, ip) {
   const cutoff = nowSec() - 24 * 3600;
   await db.batch([
     db.prepare("INSERT INTO login_failures (ip, at) VALUES (?, ?)").bind(ip, nowSec()),
-    db.prepare("DELETE FROM login_failures WHERE at < ?").bind(cutoff), // 오래된 기록 정리
+    db.prepare("DELETE FROM login_failures WHERE at < ?").bind(cutoff), // clean up old records
   ]);
 }
 
 export const clearFailures = (db, ip) => db.prepare("DELETE FROM login_failures WHERE ip = ?").bind(ip).run();
 
-// ── 비밀번호 ──
-// 관리자 화면에서 비밀번호를 바꾸면 DB(settings.admin_password)에 PBKDF2 해시로 저장하고, 그때부터 그 값을 사용.
-// 한 번도 바꾸지 않았으면 Cloudflare 비밀값 ADMIN_PASSWORD 를 사용.
-const PBKDF2_ITER = 100000; // Workers에서 허용하는 최대 반복 횟수
+// ── Password ──
+// When the password is changed in the admin page, it is stored in the DB (settings.admin_password) as a PBKDF2 hash and used from then on.
+// If it has never been changed, the Cloudflare secret ADMIN_PASSWORD is used.
+const PBKDF2_ITER = 100000; // maximum iteration count allowed in Workers
 const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
 const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 
@@ -58,11 +58,11 @@ async function storedHash(db) {
     const row = await db.prepare("SELECT value FROM settings WHERE key = 'admin_password'").first();
     return row ? JSON.parse(row.value) : null;
   } catch {
-    return null; // settings 테이블이 아직 없을 때
+    return null; // when the settings table doesn't exist yet
   }
 }
 
-// 비밀번호가 하나라도 설정돼 있는지 (DB 해시 또는 비밀값)
+// Whether any password is set (DB hash or secret)
 export const passwordConfigured = async (env) => !!env.ADMIN_PASSWORD || !!(await storedHash(env.DB));
 
 export async function checkPassword(given, env) {
@@ -85,26 +85,26 @@ export async function setPassword(db, password) {
     .run();
 }
 
-// 지금 세션만 남기고 다른 기기의 로그인은 모두 끊음 (비밀번호 변경 후)
+// Keep only the current session and sign out all other devices (after a password change)
 export async function endOtherSessions(request, db) {
   const token = readCookie(request, COOKIE);
   const keep = token ? await sha256Hex(token) : "";
   await db.prepare("DELETE FROM admin_sessions WHERE token_hash != ?").bind(keep).run();
 }
 
-// 새 세션을 만들고 Set-Cookie 헤더 값을 돌려줌
+// Create a new session and return the Set-Cookie header value
 export async function createSession(db) {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
   const token = btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   const maxAge = ADMIN_SESSION_HOURS * 3600;
   await db.batch([
     db.prepare("INSERT INTO admin_sessions (token_hash, expires_at) VALUES (?, ?)").bind(await sha256Hex(token), nowSec() + maxAge),
-    db.prepare("DELETE FROM admin_sessions WHERE expires_at < ?").bind(nowSec()), // 만료된 세션 정리
+    db.prepare("DELETE FROM admin_sessions WHERE expires_at < ?").bind(nowSec()), // clean up expired sessions
   ]);
   return cookieHeader(token, maxAge);
 }
 
-// 유효한 세션이면 true
+// true if the session is valid
 export async function hasSession(request, db) {
   const token = readCookie(request, COOKIE);
   if (!token) return false;
@@ -115,7 +115,7 @@ export async function hasSession(request, db) {
   return !!row;
 }
 
-// 세션 삭제 후 쿠키를 지우는 Set-Cookie 헤더 값을 돌려줌
+// Delete the session and return a Set-Cookie header value that clears the cookie
 export async function destroySession(request, db) {
   const token = readCookie(request, COOKIE);
   if (token) await db.prepare("DELETE FROM admin_sessions WHERE token_hash = ?").bind(await sha256Hex(token)).run();

@@ -1,7 +1,7 @@
 import { json, readJson } from "../../../_lib/util.js";
 import { removeObject } from "../../../_lib/media.js";
 
-// PATCH /api/admin/images/:id — 대체 텍스트(설명) 수정
+// PATCH /api/admin/images/:id — edit the alt text (description)
 export async function onRequestPatch({ request, env, params }) {
   const body = await readJson(request);
   if (!body || typeof body.alt !== "string") return json({ error: "Invalid request." }, 400);
@@ -10,7 +10,7 @@ export async function onRequestPatch({ request, env, params }) {
   return json({ ok: true });
 }
 
-// DELETE /api/admin/images/:id — 목록에서 삭제 / 고정 자리는 기본 이미지로 되돌림
+// DELETE /api/admin/images/:id — remove from a list / reset a fixed spot to the default image
 export async function onRequestDelete({ env, params }) {
   const row = await env.DB.prepare("SELECT * FROM site_images WHERE id = ?").bind(params.id).first();
   if (!row) return json({ error: "Image not found." }, 404);

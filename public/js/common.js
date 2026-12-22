@@ -18,7 +18,7 @@ export function dateLabel(d) {
 export const monthShort = (m) => MONTHS[m - 1];
 export const fmtDuration = (m) => (m >= 60 ? `${Math.floor(m / 60)} hr${m % 60 ? ` ${m % 60} min` : ""}` : `${m} min`);
 
-// 미국 전화번호: 입력 중 자동 서식 "(909) 555-0123"
+// US phone number: auto-format while typing "(909) 555-0123"
 export function formatUSPhone(value) {
   let d = String(value).replace(/\D/g, "");
   if (d.length > 10 && d[0] === "1") d = d.slice(1);
@@ -27,7 +27,7 @@ export function formatUSPhone(value) {
   if (d.length < 7) return `(${d.slice(0, 3)}) ${d.slice(3)}`;
   return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;
 }
-// 올바른 미국 번호면 숫자 10자리, 아니면 null (서버와 같은 규칙)
+// 10 digits if it's a valid US number, otherwise null (same rule as the server)
 export function normalizeUSPhone(value) {
   let d = String(value || "").replace(/\D/g, "");
   if (d.length === 11 && d[0] === "1") d = d.slice(1);
@@ -39,7 +39,7 @@ export const telHref = (phone) => {
   return "tel:+" + (d.length === 10 ? "1" + d : d);
 };
 
-// 매장 정보를 못 불러오면 안내 문구를 보여 주고 멈춤
+// If salon info can't be loaded, show a notice and stop
 export async function loadConfig() {
   try {
     const res = await fetch("/api/config");
@@ -60,7 +60,7 @@ function showLoadError() {
   (document.querySelector("main") || document.body).prepend(box);
 }
 
-// data-salon="필드" 요소에 미용실 정보를 채움. data-salon-href 는 값이 없으면 숨김
+// Fill elements with data-salon="field" with salon info. data-salon-href is hidden if there's no value
 export function fillSalon(salon) {
   document.querySelectorAll("[data-salon]").forEach((el) => {
     const value = salon[el.dataset.salon];
@@ -79,7 +79,7 @@ export function fillSalon(salon) {
 export const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-// 푸터 영업시간: 같은 시간인 연속된 요일을 묶어 표시 (예: Monday - Saturday / 09:00 AM - 06:00 PM)
+// Footer hours: group consecutive days with the same hours (e.g. Monday - Saturday / 09:00 AM - 06:00 PM)
 export function hoursHtml(hours) {
   const key = (i) => (hours[i] ? `${hours[i].open}-${hours[i].close}` : "closed");
   const runs = [];

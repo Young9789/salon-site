@@ -1,16 +1,16 @@
--- 예약 테이블
+-- Bookings table
 CREATE TABLE IF NOT EXISTS bookings (
   id            INTEGER PRIMARY KEY AUTOINCREMENT,
-  code          TEXT NOT NULL UNIQUE,          -- 고객에게 보여주는 예약번호
+  code          TEXT NOT NULL UNIQUE,          -- confirmation number shown to the client
   name          TEXT NOT NULL,
   phone         TEXT NOT NULL,
   service_id    TEXT NOT NULL,
   service_name  TEXT NOT NULL,
   designer_id   TEXT NOT NULL,
   designer_name TEXT NOT NULL,
-  any_designer  INTEGER NOT NULL DEFAULT 0,    -- 고객이 '상관없음'을 골랐으면 1
-  date          TEXT NOT NULL,                 -- YYYY-MM-DD (한국 시간)
-  start_min     INTEGER NOT NULL,              -- 0시부터 분 단위
+  any_designer  INTEGER NOT NULL DEFAULT 0,    -- 1 if the client chose "no preference"
+  date          TEXT NOT NULL,                 -- YYYY-MM-DD (salon local time)
+  start_min     INTEGER NOT NULL,              -- minutes since midnight
   end_min       INTEGER NOT NULL,
   memo          TEXT,
   status        TEXT NOT NULL DEFAULT 'confirmed', -- confirmed | done | noshow | cancelled

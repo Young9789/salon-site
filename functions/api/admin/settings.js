@@ -1,7 +1,7 @@
 import { json, readJson, isHHMM, toMin, toHHMM, isValidDate, nowLocal, normalizeUSPhone, formatUSPhone, normalizeEmail, openHours } from "../../_lib/util.js";
 import { getSettings, saveSetting, DEFAULT_CONTENT, CONTENT_LABELS } from "../../_lib/settings.js";
 
-// GET /api/admin/settings — 관리자 화면용 매장 정보
+// GET /api/admin/settings — salon details for the admin page
 export async function onRequestGet({ env }) {
   const s = await getSettings(env.DB);
   return json({
@@ -15,7 +15,7 @@ export async function onRequestGet({ env }) {
   });
 }
 
-// PATCH /api/admin/settings — 보낸 항목만 저장 { contact?, hours?, holidays?, content?, reviews? }
+// PATCH /api/admin/settings — saves only the fields sent { contact?, hours?, holidays?, content?, reviews? }
 export async function onRequestPatch({ request, env }) {
   const body = await readJson(request);
   if (!body || typeof body !== "object") return json({ error: "Invalid request." }, 400);
@@ -50,7 +50,7 @@ export async function onRequestPatch({ request, env }) {
 
   for (const [key, value] of Object.entries(updates)) await saveSetting(env.DB, key, value);
 
-  // 영업시간·휴무일을 바꾼 경우: 이미 잡힌 예약 중 새 영업시간 밖에 있는 것을 알려 줌 (예약은 그대로 둠)
+  // If hours or closed dates changed: report existing bookings outside the new hours (the bookings are kept)
   let outside = [];
   if (updates.hours || updates.holidays) {
     const s = await getSettings(env.DB);
@@ -80,7 +80,7 @@ function validateContact(c) {
   return { value: { phone: formatUSPhone(phone), email, instagram, yelp } };
 }
 
-// 빈 값 = 버튼 숨김. instagram 은 @아이디도 허용. 잘못된 주소면 false
+// Empty = hide the button. instagram also accepts @handle. false if the URL is invalid
 function socialUrl(input, site) {
   let v = String(input ?? "").trim();
   if (!v) return "";

@@ -1,7 +1,7 @@
 import { json, readJson, toMin, isHHMM, isValidDate } from "../../../_lib/util.js";
 
-// POST /api/admin/blocks  { date, allDay?, start?, end?, reason? }  — 특정 시간 예약 막기
-// 이미 있는 예약은 그대로 두고, 겹치는 예약 수를 알려 줌
+// POST /api/admin/blocks  { date, allDay?, start?, end?, reason? }  — block bookings for a specific time
+// Existing bookings are left as they are; returns how many bookings overlap
 export async function onRequestPost({ request, env }) {
   const body = await readJson(request);
   if (!body) return json({ error: "Invalid request." }, 400);

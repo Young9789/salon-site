@@ -3,7 +3,7 @@ import { esc, dateLabel, time12, minToHHMM, usd, fmtDuration, formatUSPhone, tel
 const $ = (id) => document.getElementById(id);
 const STATUS = { confirmed: "Confirmed", done: "Completed", noshow: "No-show", cancelled: "Cancelled" };
 
-// 매장 시간대(미국 태평양 시간) 기준 오늘 날짜. en-CA 형식은 YYYY-MM-DD
+// Today's date in the salon time zone (US Pacific Time). en-CA format is YYYY-MM-DD
 const todayLocal = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date());
 const addDays = (d, n) => {
   const x = new Date(d + "T00:00:00Z");
@@ -12,7 +12,7 @@ const addDays = (d, n) => {
 };
 const showPhone = (p) => (/^\d{10}$/.test(p) ? formatUSPhone(p) : p);
 
-// ── 서버 요청 ── 로그인은 서버가 발급한 HttpOnly 세션 쿠키로만 유지 (비밀번호는 저장하지 않음)
+// ── Server requests ── Login is kept only via the HttpOnly session cookie issued by the server (the password is never stored)
 class AuthError extends Error {}
 async function api(path, { method = "GET", body } = {}) {
   let res;
@@ -41,7 +41,7 @@ function banner(id, text, kind = "error") {
   el.hidden = !text;
 }
 
-// ── 화면 전환 ──
+// ── View switching ──
 function showLogin(notice) {
   $("checking").hidden = true;
   $("login").hidden = false;
@@ -72,7 +72,7 @@ function switchTab(name) {
 }
 document.querySelectorAll("#tabs .tab").forEach((t) => t.addEventListener("click", () => switchTab(t.dataset.tab)));
 
-// ── 로그인 ──
+// ── Login ──
 $("login").addEventListener("submit", async (e) => {
   e.preventDefault();
   const btn = e.target.querySelector("button");
@@ -86,7 +86,7 @@ $("login").addEventListener("submit", async (e) => {
     });
     const data = await res.json().catch(() => ({}));
     if (res.ok) return showApp();
-    // 401 = 비밀번호 틀림, 429 = 시도 횟수 초과, 그 밖 = 서버 문제
+    // 401 = wrong password, 429 = too many attempts, anything else = server problem
     $("login-error").textContent = data.error || `Server error (${res.status}). Please try again.`;
   } catch {
     $("login-error").textContent = "Can't reach the server. Check your connection and try again.";
@@ -102,14 +102,14 @@ $("logout").addEventListener("click", async () => {
   showLogin("You've been logged out.");
 });
 
-// ── 예약 목록 ──
-// 오늘부터 며칠 뒤까지 (한 달은 온라인 예약 가능 기간인 30일 뒤까지 모두 포함)
+// ── Booking list ──
+// Days ahead from today (a month covers the full 30-day online booking window)
 const RANGE_DAYS = { today: 0, week: 6, month: 30 };
 const setRange = (name) => {
   $("from").value = todayLocal();
   $("to").value = addDays(todayLocal(), RANGE_DAYS[name]);
 };
-// 지금 보고 있는 기간의 버튼을 강조 (날짜를 직접 고른 경우엔 모두 해제)
+// Highlight the button for the current range (all cleared if dates were picked manually)
 const markRange = () =>
   document.querySelectorAll("[data-range]").forEach((b) =>
     b.setAttribute("aria-pressed", String($("from").value === todayLocal() && $("to").value === addDays(todayLocal(), RANGE_DAYS[b.dataset.range])))
@@ -125,7 +125,7 @@ $("refresh").addEventListener("click", () => loadBookings());
 let bookingsById = new Map();
 let loadSeq = 0;
 async function loadBookings() {
-  if (!$("from").value) setRange("week"); // 기본 범위: 일주일
+  if (!$("from").value) setRange("week"); // default range: one week
   if (!$("to").value || $("to").value < $("from").value) $("to").value = $("from").value;
   markRange();
   const seq = ++loadSeq;
@@ -137,7 +137,7 @@ async function loadBookings() {
     renderBookings(data);
   } catch (err) {
     if (seq !== loadSeq || err instanceof AuthError) return;
-    // 실패하면 이전 목록을 지워서 잘못된 정보를 보지 않게 함
+    // on failure, clear the old list so stale information isn't shown
     $("stats").innerHTML = "";
     $("list").innerHTML = "";
     bookingsById = new Map();
@@ -205,7 +205,7 @@ const bookingRow = (b) => `
     </div>
   </div>`;
 
-// 상태 변경: 휴대폰에서도 같은 모양으로 보이도록 기본 select 대신 직접 만든 드롭다운 사용
+// Status change: uses a custom dropdown instead of the native select so it looks the same on phones
 const closeStatusMenus = (except) =>
   document.querySelectorAll(".status-dd.open").forEach((dd) => {
     if (dd === except) return;
@@ -242,7 +242,7 @@ $("list").addEventListener("click", (e) => {
     dd.querySelector(".status-menu").hidden = !open;
     toggle.setAttribute("aria-expanded", String(open));
     if (open) {
-      // 화면 아래쪽 공간이 부족하면 위로 펼침
+      // open upward if there isn't enough room below
       const menu = dd.querySelector(".status-menu");
       dd.classList.toggle("up", toggle.getBoundingClientRect().bottom + menu.offsetHeight + 12 > innerHeight);
       menu.querySelector('[aria-checked="true"]')?.focus();
@@ -253,7 +253,7 @@ $("list").addEventListener("click", (e) => {
   if (opt) changeStatus(bookingsById.get(Number(opt.dataset.id)), opt.dataset.setStatus, opt.closest(".status-dd"));
 });
 
-// 시간 변경 / 막은 시간 풀기
+// Reschedule / unblock time
 $("list").addEventListener("click", async (e) => {
   const move = e.target.closest("[data-move]");
   if (move) return openMove(bookingsById.get(Number(move.dataset.move)));
@@ -269,11 +269,11 @@ $("list").addEventListener("click", async (e) => {
   }
 });
 
-// ── 대화상자 공통: 저장 성공 시에만 닫힘 ──
+// ── Shared dialog handling: closes only when saving succeeds ──
 function wireDialog(dlg, onSave) {
   const form = dlg.querySelector("form");
   form.addEventListener("submit", async (e) => {
-    if (e.submitter?.value === "cancel") return; // 기본 동작으로 닫힘
+    if (e.submitter?.value === "cancel") return; // closes via the default behavior
     e.preventDefault();
     const err = form.querySelector(".error");
     err.textContent = "";
@@ -291,7 +291,7 @@ function wireDialog(dlg, onSave) {
   });
 }
 
-// 예약 취소: 고객 요청인지 매장 사정인지 선택. 이미 취소된 예약이면 그 구분만 고침
+// Cancel booking: choose client request or salon reasons. If already cancelled, only that choice is updated
 let cancelTarget = null;
 function openCancel(b) {
   if (b.status === "cancelled" && b.cancelled_by === "customer") return toast("The client cancelled this booking online.");
@@ -314,7 +314,7 @@ wireDialog($("dlg-cancel"), async (f) => {
   toast(r.emailed ? "Booking cancelled. The client was emailed." : cancelTarget.status === "cancelled" ? "Saved." : "Booking cancelled.");
 });
 
-// 전화 예약
+// Phone booking
 let services = [];
 async function ensureServices() {
   if (!services.length) services = (await api("/api/admin/services")).services;
@@ -358,7 +358,7 @@ wireDialog($("dlg-booking"), async (f) => {
   banner("bk-banner", `Booking #${r.code} saved.`, "ok");
 });
 
-// 시간 변경
+// Reschedule
 let moving = null;
 function openMove(b) {
   moving = b;
@@ -375,7 +375,7 @@ wireDialog($("dlg-move"), async (f) => {
   banner("bk-banner", `Moved to ${dateLabel(f.date.value)}, ${time12(f.time.value)}.${r.emailed ? " The customer was emailed." : ""}`, "ok");
 });
 
-// 시간 막기
+// Block time
 $("new-block").addEventListener("click", () => {
   const f = $("form-block");
   f.reset();
@@ -401,7 +401,7 @@ wireDialog($("dlg-block"), async (f) => {
   );
 });
 
-// ── 메뉴 & 가격 ──
+// ── Menu & prices ──
 async function loadServices() {
   banner("svc-banner", "");
   try {
@@ -449,7 +449,7 @@ const svcBody = (f) => ({
   pending: f.pending?.checked ?? false, active: f.active ? f.active.checked : true,
 });
 
-// 화면 아래에 잠깐 뜨는 알림 (스크롤 위치와 상관없이 보이도록)
+// Brief notice at the bottom of the screen (visible regardless of scroll position)
 let toastTimer;
 function toast(text, kind = "ok") {
   let el = $("toast");
@@ -466,7 +466,7 @@ function toast(text, kind = "ok") {
   toastTimer = setTimeout(() => el.classList.remove("show"), kind === "ok" ? 2600 : 5000);
 }
 
-// 줄 저장 결과를 버튼·줄 색으로 표시
+// Show a row's save result on the button and row color
 function rowState(f, state, text) {
   const btn = f.querySelector("button[type=submit]");
   f.classList.remove("saving", "saved", "failed");
@@ -477,7 +477,7 @@ function rowState(f, state, text) {
   if (state === "saved") f._t = setTimeout(() => rowState(f, null), 2200);
 }
 
-// 값을 고치면 저장 안 된 줄로 표시
+// Mark the row as unsaved when a value is edited
 $("svc-list").addEventListener("input", (e) => {
   const f = e.target.closest(".svc-row");
   if (f) {
@@ -498,13 +498,13 @@ $("svc-list").addEventListener("submit", async (e) => {
     toast(`Saved “${body.name.trim()}”.`);
     const old = services.find((s) => s.id === id);
     if (old && old.category === body.category.trim()) {
-      // 같은 카테고리면 다시 그리지 않고 이 줄만 저장 완료 표시
+      // same category: don't re-render, just mark this row as saved
       Object.assign(old, body, { name: body.name.trim(), category: body.category.trim(), pending: body.pending ? 1 : 0, active: body.active ? 1 : 0 });
       f.classList.remove("dirty");
       f.classList.toggle("hidden-svc", !body.active);
       rowState(f, "saved", "Saved ✓");
     } else {
-      // 카테고리를 바꾸면 줄이 다른 묶음으로 옮겨지므로 다시 불러와 그 줄을 보여 줌
+      // changing the category moves the row to another group, so reload and show that row
       await loadServices();
       const moved = document.querySelector(`.svc-row[data-id="${CSS.escape(id)}"]`);
       if (moved) {
@@ -543,9 +543,9 @@ $("svc-add").addEventListener("submit", async (e) => {
   }
 });
 
-// ── 웹사이트 이미지 ──
+// ── Website images ──
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
-const MAX_ORIGINAL_BYTES = 15 * 1024 * 1024; // 고르는 원본 파일 한도 (줄인 뒤 서버 한도는 5MB)
+const MAX_ORIGINAL_BYTES = 15 * 1024 * 1024; // limit for the original file picked (server limit after shrinking is 5MB)
 let imgData = null;
 let pending = null; // { slot, replaceId, files: [{ blob, url, width, height, origBytes, name }] }
 
@@ -615,7 +615,7 @@ function renderImages() {
     <div class="img-group"><h2>About page</h2><div class="img-grid">${byPage("About")}</div></div>`;
 }
 
-// 파일 고르기 → 줄이기 → 미리보기
+// Pick file → shrink → preview
 function pickFiles(slot, { replaceId = null, multiple = false } = {}) {
   pending = { slot, replaceId, multiple, files: [] };
   const input = $("img-file");
@@ -624,7 +624,7 @@ function pickFiles(slot, { replaceId = null, multiple = false } = {}) {
   input.click();
 }
 
-// 큰 사진은 긴 변 기준으로 줄이고 WebP(안 되면 JPEG/PNG)로 압축
+// Shrink large photos by the long edge and compress to WebP (or JPEG/PNG if unsupported)
 async function shrink(file, { maxEdge, keepAlpha }) {
   let bmp;
   try {
@@ -645,7 +645,7 @@ async function shrink(file, { maxEdge, keepAlpha }) {
   const toBlob = (type, q) => new Promise((r) => canvas.toBlob(r, type, q));
   for (const q of [0.86, 0.75, 0.62]) {
     let blob = await toBlob("image/webp", q);
-    // WebP 저장을 지원하지 않는 브라우저(일부 Safari)는 PNG를 돌려주므로 다른 형식으로
+    // browsers that can't encode WebP (some Safari) return PNG, so try another format
     if (!blob || blob.type !== "image/webp") blob = keepAlpha ? await toBlob("image/png") : await toBlob("image/jpeg", q);
     if (blob && blob.size <= imgData.maxBytes) return { blob, width: w, height: h };
   }
@@ -728,7 +728,7 @@ wireDialog($("dlg-image"), async (form) => {
   const files = pending.files;
   const btn = $("img-save");
   for (let i = 0; i < files.length; i++) {
-    if (files[i].done) continue; // 여러 장 중 일부 실패 후 다시 저장할 때 중복 업로드 방지
+    if (files[i].done) continue; // avoid duplicate uploads when re-saving after some of several files failed
     if (files.length > 1) btn.textContent = `Uploading ${i + 1} of ${files.length}…`;
     const alt = form.querySelector(`[data-pv-alt="${i}"]`).value.trim();
     const params = { slot: pending.slot, alt };
@@ -741,7 +741,7 @@ wireDialog($("dlg-image"), async (form) => {
   banner("img-banner", n > 1 ? `${n} images saved. The website is updated.` : "Saved. The website now shows the new image.", "ok");
 });
 
-// 버튼 동작
+// Button actions
 $("img-root").addEventListener("click", async (e) => {
   const t = e.target.closest("button");
   if (!t || t.disabled) return;
@@ -780,7 +780,7 @@ $("img-root").addEventListener("click", async (e) => {
   }
 });
 
-// 설명(대체 텍스트)은 입력칸을 벗어나면 저장
+// The description (alt text) is saved when the input loses focus
 $("img-root").addEventListener("change", async (e) => {
   const input = e.target.closest("[data-alt]");
   if (!input) return;
@@ -792,7 +792,7 @@ $("img-root").addEventListener("change", async (e) => {
   }
 });
 
-// ── 매장 정보 ──
+// ── Salon info ──
 const DAY_FULL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 let info = null;
 
@@ -897,7 +897,7 @@ function renderReviewsEdit(list) {
 const readReviews = () =>
   [...document.querySelectorAll(".review-edit")].map((el) => ({ name: el.querySelector("[data-r-name]").value, text: el.querySelector("[data-r-text]").value }));
 
-// 저장 공통: 버튼 잠금 + 결과 문구
+// Shared save handling: lock the button + result message
 async function saveSection(form, body, okText) {
   const msg = form.querySelector(".save-msg");
   const btn = form.querySelector("button[type=submit]");
@@ -934,7 +934,7 @@ $("info-root").addEventListener("submit", async (e) => {
   try {
     if (f.id === "form-contact") {
       await saveSection(f, { contact: { phone: f.phone.value, email: f.email.value, instagram: f.instagram.value, yelp: f.yelp.value } }, "Saved.");
-      info = await api("/api/admin/settings"); // 서버에서 정리한 값(전화번호 형식 등)으로 다시 표시
+      info = await api("/api/admin/settings"); // redisplay with the values normalized by the server (phone format etc.)
       renderInfo();
       $("form-contact").querySelector(".save-msg").className = "save-msg ok";
       $("form-contact").querySelector(".save-msg").textContent = "Saved.";
@@ -956,11 +956,11 @@ $("info-root").addEventListener("submit", async (e) => {
       info.reviews = reviews;
     }
   } catch {
-    /* 문구는 saveSection 에서 표시 */
+    /* message is shown in saveSection */
   }
 });
 
-// 영업일 켜기/끄기
+// Toggle open days
 $("info-root").addEventListener("change", (e) => {
   const cb = e.target.closest("[data-open]");
   if (!cb) return;
@@ -970,7 +970,7 @@ $("info-root").addEventListener("change", (e) => {
   cb.nextElementSibling.textContent = cb.checked ? "Open" : "Closed";
 });
 
-// 휴무일 추가/삭제 (바로 저장)
+// Add/remove closed dates (saved immediately)
 async function saveHolidays(list, okText) {
   const msg = $("holiday-msg");
   msg.className = "save-msg";
@@ -1026,7 +1026,7 @@ $("info-root").addEventListener("click", (e) => {
   }
 });
 
-// 비밀번호 변경
+// Change password
 $("form-password").addEventListener("submit", async (e) => {
   e.preventDefault();
   const f = e.target;
@@ -1052,7 +1052,7 @@ $("form-password").addEventListener("submit", async (e) => {
   }
 });
 
-// ── 시작: 세션 확인 ──
+// ── Start: check session ──
 try {
   const res = await fetch("/api/admin/session");
   if (res.ok) showApp();

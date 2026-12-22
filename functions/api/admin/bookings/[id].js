@@ -4,10 +4,10 @@ import { mailEnabled, mailBookingRescheduled, mailBookingCancelled } from "../..
 const STATUSES = ["confirmed", "done", "noshow", "cancelled"];
 
 // PATCH /api/admin/bookings/:id
-//   { status }        — 상태 변경 (예약확정 · 방문완료 · 노쇼 · 취소)
-//   { status: "cancelled", by }  — by: staff(매장 사정) | customer_request(고객이 전화 등으로 요청)
-//                       cancelled_by 가 customer 면 고객이 /manage 에서 직접 취소한 것
-//   { date, time }    — 시간 변경 (시술 시간 길이는 그대로)
+//   { status }        — change status (confirmed · completed · no-show · cancelled)
+//   { status: "cancelled", by }  — by: staff (salon reasons) | customer_request (client asked by phone etc.)
+//                       cancelled_by = customer means the client cancelled it themselves on /manage
+//   { date, time }    — reschedule (service duration stays the same)
 export async function onRequestPatch({ request, env, params, waitUntil }) {
   const body = await readJson(request);
   if (!body) return json({ error: "Invalid request." }, 400);
@@ -15,7 +15,7 @@ export async function onRequestPatch({ request, env, params, waitUntil }) {
   const b = await env.DB.prepare("SELECT * FROM bookings WHERE id = ?").bind(id).first();
   if (!b) return json({ error: "Booking not found." }, 404);
 
-  // ── 시간 변경 ──
+  // ── Reschedule ──
   if (body.date !== undefined || body.time !== undefined) {
     const date = String(body.date || "");
     const time = String(body.time || "");
@@ -34,19 +34,19 @@ export async function onRequestPatch({ request, env, params, waitUntil }) {
     return json({ ok: true, emailed: !!b.email && mailEnabled(env) });
   }
 
-  // ── 상태 변경 ──
+  // ── Status change ──
   if (!STATUSES.includes(body.status)) return json({ error: "Invalid status." }, 400);
   const by = body.by ?? "staff";
   if (body.status === "cancelled" && !["staff", "customer_request"].includes(by)) return json({ error: "Please choose who cancelled." }, 400);
   let res;
   if (b.status === "cancelled" && body.status !== "cancelled") {
-    // 취소된 예약을 되살릴 때는 그사이 다른 예약이 들어왔는지 확인
+    // When restoring a cancelled booking, check whether another booking took the slot in the meantime
     res = await env.DB.prepare(`UPDATE bookings SET status = ?5, cancelled_by = NULL, cancelled_at = NULL WHERE id = ?4 AND ${noConflictSql(1, 2, 3, 4)}`)
       .bind(b.date, b.start_min, b.end_min, id, body.status)
       .run();
     if (res.meta.changes !== 1) return json({ error: "Can't restore: that time is now taken by another booking or blocked." }, 409);
   } else if (body.status === "cancelled") {
-    // 이미 취소된 예약이면 누구 요청인지만 고침. 고객이 온라인으로 직접 취소한 기록은 바꾸지 않음
+    // If already cancelled, only update who requested it. A record of the client cancelling online is never changed
     await env.DB.prepare(
       `UPDATE bookings SET status = 'cancelled', cancelled_by = ?1, cancelled_at = CASE WHEN status = 'cancelled' THEN cancelled_at ELSE datetime('now') END
        WHERE id = ?2 AND NOT (status = 'cancelled' AND cancelled_by IS 'customer')`

@@ -1,4 +1,4 @@
-// 메뉴 입력값 검사. 성공하면 정리된 값, 실패하면 { error }
+// Validate menu input. Returns the cleaned values on success, or { error } on failure
 export function validateService(body) {
   const category = String(body.category || "").trim().slice(0, 40);
   const name = String(body.name || "").trim().slice(0, 80);

@@ -2,11 +2,11 @@ import { BOOKING } from "./config.js";
 import { getSettings } from "./settings.js";
 import { toHHMM, formatUSPhone } from "./util.js";
 
-// 이메일 발송 (Resend: https://resend.com)
-// 필요한 비밀값:  RESEND_API_KEY  — Resend API 키
-//                MAIL_FROM       — 보내는 주소. 예) Posh Salon <booking@poshsalon.beauty>  (Resend에서 도메인 인증 필요)
-//                STORE_EMAIL     — 새 예약 알림을 받을 매장 이메일
-// 값이 없으면 발송을 건너뛰고 예약은 정상 처리됩니다.
+// Sending email (Resend: https://resend.com)
+// Required secrets:  RESEND_API_KEY  — Resend API key
+//                MAIL_FROM       — sender address, e.g. Posh Salon <booking@poshsalon.beauty>  (domain must be verified in Resend)
+//                STORE_EMAIL     — salon email that receives new-booking alerts
+// If these are missing, sending is skipped and the booking is still processed normally.
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -23,7 +23,7 @@ export function whenText(date, startMin) {
 
 export const mailEnabled = (env) => !!(env.RESEND_API_KEY && env.MAIL_FROM);
 
-// 메일에 쓰는 매장 정보 (관리자에서 바꾼 전화번호·이메일 반영)
+// Salon details used in emails (reflects the phone/email changed in the admin page)
 const salonOf = async (env) => (await getSettings(env.DB)).salon;
 
 async function send(env, { to, subject, lines, replyTo }, SALON) {
@@ -56,14 +56,14 @@ const detailLines = (b) => [
 ];
 const storeReply = (env, SALON) => env.STORE_EMAIL || SALON.email || undefined;
 
-// 온라인 취소 안내 (manageUrl: 예약 확인·취소 페이지 주소)
+// Online cancellation notice (manageUrl: address of the manage/cancel booking page)
 const manageLines = (b, SALON) =>
   b.manageUrl
     ? [`To cancel, visit <a href="${esc(b.manageUrl)}">${esc(b.manageUrl)}</a> up to ${BOOKING.cancelCutoffHours} hours before your appointment.`, `To change the time, or to cancel later than that, please call us at ${esc(SALON.phone)}.`]
     : [`To change or cancel, please call us at ${esc(SALON.phone)}.`];
 export const manageUrl = (request, code) => `${new URL(request.url).origin}/manage?code=${encodeURIComponent(code)}`;
 
-// 고객: 예약 확인
+// Client: booking confirmed
 export const mailBookingConfirmed = async (env, b) => {
   const SALON = await salonOf(env);
   return send(env, {
@@ -74,7 +74,7 @@ export const mailBookingConfirmed = async (env, b) => {
   }, SALON);
 };
 
-// 고객: 시간 변경
+// Client: time changed
 export const mailBookingRescheduled = async (env, b) => {
   const SALON = await salonOf(env);
   return send(env, {
@@ -85,7 +85,7 @@ export const mailBookingRescheduled = async (env, b) => {
   }, SALON);
 };
 
-// 고객: 취소
+// Client: cancelled
 export const mailBookingCancelled = async (env, b) => {
   const SALON = await salonOf(env);
   return send(env, {
@@ -96,7 +96,7 @@ export const mailBookingCancelled = async (env, b) => {
   }, SALON);
 };
 
-// 매장: 고객이 온라인으로 취소함
+// Salon: client cancelled online
 export const mailStoreCancelled = async (env, b) =>
   send(env, {
     to: env.STORE_EMAIL,
@@ -105,7 +105,7 @@ export const mailStoreCancelled = async (env, b) =>
     lines: ["A client cancelled their booking online. The time is open again.", "", `<b>Name:</b> ${esc(b.name)}`, `<b>Phone:</b> ${esc(formatUSPhone(b.phone))}`, ...detailLines(b)],
   }, await salonOf(env));
 
-// 매장: 새 온라인 예약 알림
+// Salon: new online booking alert
 export const mailStoreNewBooking = async (env, b) =>
   send(env, {
     to: env.STORE_EMAIL,

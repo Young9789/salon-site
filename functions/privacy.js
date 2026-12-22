@@ -1,4 +1,4 @@
 import { renderPage } from "./_lib/rewrite.js";
 
-// GET /privacy — 개인정보처리방침 (관리자에서 바꾼 이미지·매장 정보 반영)
+// GET /privacy — Privacy Policy (reflects images and salon details changed in the admin page)
 export const onRequestGet = (context) => renderPage(context);

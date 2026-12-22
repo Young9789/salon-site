@@ -1,6 +1,6 @@
 import { esc, time12, dateLabel, normalizeUSPhone, formatUSPhone, telHref } from "./common.js";
 
-// 고객이 전화번호나 예약번호 중 하나로 예약을 확인하고 취소하는 페이지
+// Page where clients look up and cancel a booking by phone number or confirmation number
 const $ = (id) => document.getElementById(id);
 const form = $("find-form");
 const result = $("result");
@@ -93,14 +93,14 @@ result.addEventListener("click", async (e) => {
       bookings[i] = (await send({ action: "cancel", code, date, time })).booking;
       draw({ justCancelled: true });
     } catch (ex) {
-      if (ex.booking) bookings[i] = ex.booking; // 그사이 바뀐 내용으로 다시 표시
+      if (ex.booking) bookings[i] = ex.booking; // redisplay with what changed in the meantime
       draw({ error: ex.message });
     }
     result.focus({ preventScroll: true });
   }
 });
 
-// 예약 완료 화면·이메일의 링크로 들어오면 바로 조회
+// Coming from the booking confirmation screen or the email link, look it up right away
 const linked = new URLSearchParams(location.search).get("code");
 if (linked) {
   form.q.value = linked;

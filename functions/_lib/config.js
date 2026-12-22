@@ -1,9 +1,9 @@
 // ─────────────────────────────────────────────────────────────
-// 미용실 정보 · 영업시간 · 스타일리스트
-// 시술 메뉴와 가격은 DB(services 테이블)에 있고 관리자 화면에서 수정합니다.
+// Salon info · business hours · stylist
+// Services and prices live in the DB (services table) and are edited in the admin page.
 // ─────────────────────────────────────────────────────────────
 
-// 매장이 있는 지역의 시간대(어바인 = 미국 태평양 시간). 서머타임 자동 반영
+// Time zone of the salon (Irvine = US Pacific Time). Daylight saving applied automatically
 export const TIME_ZONE = "America/Los_Angeles";
 
 export const SALON = {
@@ -13,14 +13,14 @@ export const SALON = {
   email: "booking@poshsalon.beauty",
   address: "6282 Irvine Blvd, Ste 15, Irvine, CA 92620",
   googleMaps: "https://www.google.com/maps/search/?api=1&query=6282+Irvine+Blvd+Ste+15+Irvine+CA+92620",
-  instagram: "",      // 매장 Instagram 주소 (비워 두면 버튼이 숨겨짐)
-  yelp: "",           // 매장 Yelp 주소 (비워 두면 버튼이 숨겨짐)
+  instagram: "",      // salon Instagram URL (leave empty to hide the button)
+  yelp: "",           // salon Yelp URL (leave empty to hide the button)
 };
 
-// 요일별 영업시간 (0=일, 1=월 … 6=토). null 이면 휴무.
-// open/close 는 24시간제 "HH:MM". 시술이 close 전에 끝나는 시간까지만 예약을 받습니다.
+// Business hours per weekday (0=Sun, 1=Mon … 6=Sat). null = closed.
+// open/close are 24-hour "HH:MM". Bookings are only accepted if the service ends by close.
 export const HOURS = {
-  0: null, // 일요일 휴무
+  0: null, // closed on Sunday
   1: { open: "09:00", close: "18:00" },
   2: { open: "09:00", close: "18:00" },
   3: { open: "09:00", close: "18:00" },
@@ -29,19 +29,19 @@ export const HOURS = {
   6: { open: "09:00", close: "18:00" },
 };
 
-// 특정 날짜 임시휴무 (YYYY-MM-DD). 하루 중 일부만 막을 때는 관리자 화면의 'Block time'을 쓰세요.
+// Temporary closures on specific dates (YYYY-MM-DD). To block only part of a day, use 'Block time' in the admin page.
 export const HOLIDAYS = ["2026-12-25", "2027-01-01"];
 
 export const BOOKING = {
-  slotMinutes: 30,        // 예약 시간 간격
-  windowDays: 30,         // 오늘부터 며칠 뒤까지 예약 가능
-  minLeadMinutes: 60,     // 지금으로부터 최소 몇 분 뒤부터 예약 가능
-  cancelCutoffHours: 24,  // 고객 온라인 취소 마감 (예약 몇 시간 전까지). 바꾸면 이용약관·안내 문구도 같이 수정
+  slotMinutes: 30,        // booking time interval
+  windowDays: 30,         // how many days ahead (from today) bookings are accepted
+  minLeadMinutes: 60,     // minimum minutes from now before a booking can start
+  cancelCutoffHours: 24,  // client online cancellation cutoff (hours before the booking). If changed, also update the terms and notice texts
 };
 
-// 근무 스타일리스트 (1명). 같은 시간에는 예약 1건만 받습니다.
+// Working stylist (one). Only one booking per time slot.
 export const STYLIST = { id: "michelle", name: "Michelle Kim", role: "Owner & Stylist" };
 
-export const ADMIN_SESSION_HOURS = 12;   // 관리자 로그인 유지 시간
-export const LOGIN_MAX_FAILURES = 5;     // 이 횟수만큼 틀리면
-export const LOGIN_LOCK_MINUTES = 15;    // 이 시간 동안 로그인 차단
+export const ADMIN_SESSION_HOURS = 12;   // how long an admin login stays valid
+export const LOGIN_MAX_FAILURES = 5;     // after this many wrong attempts
+export const LOGIN_LOCK_MINUTES = 15;    // login is blocked for this long

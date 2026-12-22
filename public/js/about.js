@@ -1,4 +1,4 @@
-// About: 고객 후기 슬라이더 — 한 번에 3개(모바일 1개)를 보여주고 나머지는 밀거나 화살표·점으로 넘김
+// About: client review slider — shows 3 at a time (1 on mobile); swipe or use arrows/dots for the rest
 const track = document.querySelector(".lux-quote-grid");
 const nav = document.getElementById("quote-nav");
 if (track && nav) {
@@ -14,7 +14,7 @@ if (track && nav) {
 
   function build() {
     const n = positions();
-    nav.hidden = n <= 1; // 한 화면에 다 들어가면 조작 버튼 숨김
+    nav.hidden = n <= 1; // hide the controls if everything fits on one screen
     dots.innerHTML = Array.from({ length: n }, (_, i) => `<button type="button" role="tab" aria-label="Show review ${i + 1}"></button>`).join("");
     update();
   }

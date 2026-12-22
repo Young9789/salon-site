@@ -1,6 +1,6 @@
--- 관리자에서 교체하는 웹사이트 이미지
--- slot: 'home.hero' 같은 고정 자리(한 장) 또는 'lookbook' / 'brands' 같은 목록(여러 장, sort 순서)
--- r2_key: R2에 올린 파일 키. NULL 이면 저장소에 원래 들어 있던 기본 이미지(src)를 그대로 사용
+-- Website images replaced in the admin page
+-- slot: a fixed single-image spot like 'home.hero', or a list like 'lookbook' / 'brands' (multiple images, ordered by sort)
+-- r2_key: key of the file uploaded to R2. NULL = use the default image (src) that ships with the repo
 CREATE TABLE IF NOT EXISTS site_images (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
   slot       TEXT    NOT NULL,
@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS site_images (
 );
 CREATE INDEX IF NOT EXISTS idx_site_images_slot ON site_images (slot, sort);
 
--- 목록형(룩북·브랜드)은 지금 사이트에 있는 이미지로 시작 (관리자에서 순서 변경·삭제 가능)
+-- Lists (lookbook, brands) start with the images currently on the site (can be reordered/deleted in the admin page)
 INSERT INTO site_images (slot, src, alt, width, height, sort) VALUES
   ('lookbook', '/images/lookbook/1.jpg', 'Long blonde layered hair being cut', 800, 800, 1),
   ('lookbook', '/images/lookbook/2.jpg', 'Soft blonde balayage waves', 786, 787, 2),

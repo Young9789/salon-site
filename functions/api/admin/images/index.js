@@ -4,7 +4,7 @@ import {
   sniffType, imageSize, randomKey, mediaUrl, removeObject,
 } from "../../../_lib/media.js";
 
-// GET /api/admin/images — 자리별 현재 이미지와 룩북·브랜드 목록
+// GET /api/admin/images — current image for each spot, plus the lookbook and brand lists
 export async function onRequestGet({ env }) {
   const { results } = await env.DB.prepare("SELECT * FROM site_images ORDER BY slot, sort, id").all();
   const slots = Object.entries(SLOTS).map(([slot, d]) => {
@@ -19,7 +19,7 @@ export async function onRequestGet({ env }) {
 const pick = ({ id, slot, src, alt, width, height, sort, r2_key }) => ({ id, slot, src, alt, width, height, sort, uploaded: !!r2_key });
 
 // POST /api/admin/images?slot=home.hero&alt=...&replace=<id>
-// 본문: 이미지 파일 그대로 (Content-Type: image/jpeg | image/png | image/webp)
+// Body: the raw image file (Content-Type: image/jpeg | image/png | image/webp)
 export async function onRequestPost({ request, env }) {
   if (!env.MEDIA) return json({ error: "Image storage isn't set up yet." }, 503);
   const url = new URL(request.url);
@@ -28,7 +28,7 @@ export async function onRequestPost({ request, env }) {
   const replaceId = url.searchParams.get("replace");
   if (!isSlot(slot) && !isList(slot)) return json({ error: "Unknown image spot." }, 400);
 
-  // 형식·용량 검사 (서버에서 다시 확인)
+  // Check format and size (verified again on the server)
   const declared = String(request.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
   if (!TYPES[declared]) return json({ error: "Only JPG, PNG or WebP images are allowed." }, 415);
   const length = Number(request.headers.get("content-length") || 0);
@@ -43,7 +43,7 @@ export async function onRequestPost({ request, env }) {
   if (!size || !size.width || !size.height) return json({ error: "The image file looks damaged. Please try another file." }, 422);
   if (size.width > MAX_DIMENSION || size.height > MAX_DIMENSION) return json({ error: `Images can be at most ${MAX_DIMENSION}px on each side.` }, 422);
 
-  // 목록 개수 제한 / 교체 대상 확인
+  // List size limit / check the spot being replaced
   let target = null;
   if (replaceId) {
     target = await env.DB.prepare("SELECT * FROM site_images WHERE id = ? AND slot = ?").bind(replaceId, slot).first();
@@ -72,7 +72,7 @@ export async function onRequestPost({ request, env }) {
     ).bind(slot, src, key, alt, size.width, size.height).run();
     return json({ ok: true, id: res.meta.last_row_id, src }, 201);
   } catch (err) {
-    await removeObject(env, key); // DB 저장에 실패하면 올린 파일도 정리
+    await removeObject(env, key); // if saving to the DB fails, also clean up the uploaded file
     throw err;
   }
 }

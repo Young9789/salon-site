@@ -1,6 +1,6 @@
-// 관리자에서 교체할 수 있는 웹사이트 이미지 정의와 공통 처리
+// Definitions and shared handling for the website images that can be replaced in the admin page
 
-// 한 장짜리 자리. kind: img = <img data-slot>, bg = 배경 이미지(data-slot-bg)
+// Single-image spots. kind: img = <img data-slot>, bg = background image (data-slot-bg)
 export const SLOTS = {
   "home.hero":        { page: "Home",  label: "Hero (top banner)",            kind: "img", src: "/images/home/hero.jpg",        w: 1456, h: 816 },
   "home.destination": { page: "Home",  label: "Your style destination",       kind: "img", src: "/images/home/destination.jpg", w: 800,  h: 1600 },
@@ -13,7 +13,7 @@ export const SLOTS = {
   "about.strands":    { page: "About", label: "Strands of Perfection background", kind: "bg", src: "/images/about/strands.jpg", w: 1920, h: 1200 },
   "about.hours":      { page: "About", label: "Opening hours background",     kind: "bg",  src: "/images/about/hours-bg.jpg",   w: 1920, h: 800 },
 };
-// 여러 장짜리 목록
+// Multi-image lists
 export const LISTS = {
   lookbook: { label: "Lookbook", max: 24 },
   brands: { label: "Brand logos", max: 12 },
@@ -21,11 +21,11 @@ export const LISTS = {
 export const isSlot = (s) => Object.hasOwn(SLOTS, s);
 export const isList = (s) => Object.hasOwn(LISTS, s);
 
-export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 브라우저에서 줄인 뒤 올라오는 파일 기준
+export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // limit for the file as uploaded after being shrunk in the browser
 export const MAX_DIMENSION = 6000;
 export const TYPES = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 
-// 파일 앞부분(매직 넘버)으로 실제 형식을 판별 — 확장자나 Content-Type은 믿지 않음
+// Detect the real format from the start of the file (magic number) — the extension and Content-Type are not trusted
 export function sniffType(bytes) {
   const b = bytes;
   if (b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
@@ -35,7 +35,7 @@ export function sniffType(bytes) {
 }
 const ascii = (b, at, n) => String.fromCharCode(...b.subarray(at, at + n));
 
-// 가로·세로 크기 읽기 (형식이 깨진 파일 걸러내기 겸)
+// Read width and height (also filters out broken files)
 export function imageSize(b, type) {
   const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
   try {
@@ -63,7 +63,7 @@ export function imageSize(b, type) {
         const marker = b[i + 1];
         if (marker === 0xd8 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) { i += 2; continue; }
         const len = dv.getUint16(i + 2);
-        // SOF0~SOF15 (DHT·JPG·DAC 제외)
+        // SOF0–SOF15 (excluding DHT, JPG, DAC)
         if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
           return { width: dv.getUint16(i + 7), height: dv.getUint16(i + 5) };
         }
@@ -82,7 +82,7 @@ export const randomKey = (ext) => {
 };
 export const mediaUrl = (key) => `/media/${key}`;
 
-// 공개 페이지에 쓸 현재 이미지 모음 { slots: {slot: row}, lists: {lookbook: [rows], brands: [rows]} }
+// Current images for public pages { slots: {slot: row}, lists: {lookbook: [rows], brands: [rows]} }
 export async function loadSiteImages(db) {
   const { results } = await db.prepare("SELECT id, slot, src, alt, width, height, sort FROM site_images ORDER BY slot, sort, id").all();
   const slots = {};
@@ -94,7 +94,7 @@ export async function loadSiteImages(db) {
   return { slots, lists };
 }
 
-// R2 파일 삭제 (실패해도 사이트 동작에는 영향 없음)
+// Delete an R2 file (failure doesn't affect the site)
 export async function removeObject(env, key) {
   if (!key || !env.MEDIA) return;
   try {

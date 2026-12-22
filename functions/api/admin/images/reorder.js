@@ -1,7 +1,7 @@
 import { json, readJson } from "../../../_lib/util.js";
 import { isList } from "../../../_lib/media.js";
 
-// POST /api/admin/images/reorder { list: "lookbook", ids: [3, 1, 2] } — 목록 순서 저장
+// POST /api/admin/images/reorder { list: "lookbook", ids: [3, 1, 2] } — save list order
 export async function onRequestPost({ request, env }) {
   const body = await readJson(request);
   if (!body || !isList(body.list) || !Array.isArray(body.ids)) return json({ error: "Invalid request." }, 400);

@@ -1,4 +1,4 @@
 import { renderPage } from "./_lib/rewrite.js";
 
-// GET /terms — 이용약관 (관리자에서 바꾼 이미지·매장 정보 반영)
+// GET /terms — Terms of Service (reflects images and salon details changed in the admin page)
 export const onRequestGet = (context) => renderPage(context);

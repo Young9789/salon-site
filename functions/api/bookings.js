@@ -5,16 +5,16 @@ import {
 } from "../_lib/util.js";
 import { mailBookingConfirmed, mailStoreNewBooking, manageUrl } from "../_lib/mail.js";
 
-// POST /api/bookings  — 고객 온라인 예약
+// POST /api/bookings  — client online booking
 export async function onRequestPost({ request, env, waitUntil }) {
   const body = await readJson(request);
   if (!body) return json({ error: "Invalid request." }, 400);
 
-  // 스팸 봇용 숨김 필드
+  // hidden field for spam bots
   if (body.website) return json({ error: "Invalid request." }, 400);
 
   const name = String(body.name || "").trim().slice(0, 50);
-  const phone = normalizeUSPhone(body.phone); // 숫자 10자리로 저장
+  const phone = normalizeUSPhone(body.phone); // stored as 10 digits
   const email = normalizeEmail(body.email);
   const memo = String(body.memo || "").trim().slice(0, 300);
   const date = String(body.date || "");
@@ -34,7 +34,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const starts = await availableStarts(env.DB, date, service.duration);
   if (!starts.includes(start)) return json({ error: "Sorry, that time is no longer available. Please choose another time." }, 409);
 
-  // 겹치는 예약·막힌 시간이 없을 때만 저장 (동시에 들어와도 1건만 성공)
+  // Save only if there is no overlapping booking or blocked time (only one succeeds even if they arrive at once)
   const code = randomCode();
   const res = await env.DB.prepare(
     `INSERT INTO bookings (code, name, phone, email, service_id, service_name, designer_id, designer_name, date, start_min, end_min, memo, source)

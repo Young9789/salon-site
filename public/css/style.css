@@ -32,7 +32,7 @@ a { color: inherit; }
 img { max-width: 100%; display: block; }
 .wrap { width: min(1080px, 100% - 40px); margin: 0 auto; }
 
-/* ── 헤더 ── */
+/* ── Header ── */
 .site-header {
   position: sticky; top: 0; z-index: 20;
   background: color-mix(in srgb, var(--bg) 88%, transparent);
@@ -55,7 +55,7 @@ img { max-width: 100%; display: block; }
   .nav a { font-size: 14px; }
 }
 
-/* ── 버튼 ── */
+/* ── Buttons ── */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   height: 46px; padding: 0 22px; border-radius: 999px;
@@ -69,7 +69,7 @@ img { max-width: 100%; display: block; }
 .btn.ghost:hover { background: var(--ink); color: var(--bg) !important; }
 .btn:disabled { opacity: .35; cursor: not-allowed; background: var(--ink); }
 
-/* ── 히어로 ── */
+/* ── Hero ── */
 .hero { padding: 72px 0 56px; }
 .hero .wrap { display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; }
 .eyebrow { font-size: 12px; letter-spacing: .28em; color: var(--accent); font-weight: 600; text-transform: uppercase; }
@@ -90,21 +90,21 @@ img { max-width: 100%; display: block; }
   .hero-img { max-width: 480px; margin: 0 auto; }
 }
 
-/* ── 섹션 공통 ── */
+/* ── Shared section styles ── */
 section { padding: 80px 0; }
 section.alt { background: var(--bg-2); }
 .section-head { margin-bottom: 40px; }
 .section-head h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 3.5vw, 36px); margin: 8px 0 0; letter-spacing: -0.02em; }
 .section-head p { color: var(--ink-2); margin: 10px 0 0; }
 
-/* 소개 */
+/* Intro */
 .about { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
 .about div { border-top: 1px solid var(--ink); padding-top: 18px; }
 .about h3 { margin: 0 0 6px; font-size: 18px; }
 .about p { margin: 0; color: var(--ink-2); font-size: 15px; }
 @media (max-width: 760px) { .about { grid-template-columns: 1fr; } }
 
-/* 메뉴 */
+/* Menu */
 .menu { columns: 2; column-gap: 56px; }
 .menu-group { break-inside: avoid; margin-bottom: 28px; }
 .menu-group h3 { font-family: var(--serif); font-weight: 600; font-size: 20px; margin: 0 0 8px; }
@@ -116,7 +116,7 @@ section.alt { background: var(--bg-2); }
 .menu-note { color: var(--ink-2); font-size: 14px; margin-top: 24px; }
 @media (max-width: 760px) { .menu { columns: 1; } }
 
-/* 디자이너 */
+/* Designer */
 .designers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
 .designer .photo { border-radius: var(--radius); aspect-ratio: 3 / 4; margin-bottom: 14px; }
 .designer h3 { margin: 0; font-size: 19px; }
@@ -124,7 +124,7 @@ section.alt { background: var(--bg-2); }
 .designer p { margin: 4px 0 0; color: var(--ink-2); font-size: 15px; }
 @media (max-width: 760px) { .designers { grid-template-columns: 1fr 1fr; } }
 
-/* 오시는 길 */
+/* Location */
 .visit { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
 .info-list { margin: 0; display: grid; grid-template-columns: 96px 1fr; gap: 14px 16px; align-content: start; }
 .info-list dt { color: var(--ink-2); font-size: 14px; padding-top: 2px; }
@@ -146,14 +146,14 @@ section.alt { background: var(--bg-2); }
 footer { padding: 32px 0 48px; color: var(--ink-2); font-size: 13px; }
 footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 
-/* 모바일 하단 예약 버튼 */
+/* Mobile bottom booking button */
 .floating-book { display: none; }
 @media (max-width: 760px) {
   .floating-book { display: flex; position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 30; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
   footer { padding-bottom: 96px; }
 }
 
-/* ───────── 예약 페이지 ───────── */
+/* ───────── Booking page ───────── */
 .booking-page { padding: 40px 0 120px; }
 .booking-page h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 4vw, 40px); margin: 6px 0 8px; }
 .booking-page .lead { color: var(--ink-2); margin: 0 0 36px; }
@@ -176,7 +176,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 .choice[aria-pressed="true"] { border-color: var(--ink); background: #fff; box-shadow: inset 0 0 0 1px var(--ink); }
 .choice .t { font-weight: 600; display: block; }
 .choice .s { font-size: 13px; color: var(--ink-2); display: block; margin-top: 2px; }
-/* 시술 카테고리 아코디언 */
+/* Service category accordion */
 #services.choice-grid { display: block; }
 .pick-cat { border-bottom: 1px solid var(--line); }
 .pick-cat:first-child { border-top: 1px solid var(--line); }
@@ -263,7 +263,7 @@ details.terms p { margin: 6px 0 0; }
 .done-card dd { margin: 0; font-weight: 600; }
 .done-card .note { font-size: 14px; color: var(--ink-2); margin-bottom: 24px; }
 
-/* ───────── 관리자 ───────── */
+/* ───────── Admin ───────── */
 .admin-page { padding: 32px 0 80px; }
 .login-card { max-width: 360px; margin: 80px auto; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 32px; }
 .login-card h1 { font-size: 22px; margin: 0 0 20px; }
@@ -288,7 +288,7 @@ details.terms p { margin: 6px 0 0; }
 .bk .meta { font-size: 14px; color: var(--ink-2); }
 .bk .memo { font-size: 14px; background: var(--bg); border-radius: 6px; padding: 4px 8px; margin-top: 6px; }
 .bk select { height: 36px; border-radius: 8px; border: 1.5px solid var(--line); font: 14px var(--sans); padding: 0 8px; background: #fff; }
-/* 예약 상태 드롭다운 */
+/* Booking status dropdown */
 .status-dd { position: relative; }
 .status-btn {
   height: 38px; display: inline-flex; align-items: center; gap: 8px; padding: 0 12px 0 14px; border-radius: 999px;
@@ -321,7 +321,7 @@ details.terms p { margin: 6px 0 0; }
 @media (max-width: 640px) { .bk { grid-template-columns: 1fr; gap: 6px; } }
 
 
-/* ───────── 이미지 · 섹션 (기존 사이트 콘텐츠) ───────── */
+/* ───────── Images · sections (original site content) ───────── */
 .hero-img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 30% center; border-radius: 200px 200px var(--radius) var(--radius); }
 .section-title { font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 3.5vw, 36px); margin: 8px 0 16px; letter-spacing: -0.02em; line-height: 1.2; }
 .section-head.center { text-align: center; }
@@ -356,17 +356,17 @@ details.terms p { margin: 6px 0 0; }
 .cta p { max-width: 36em; margin-left: auto; margin-right: auto; }
 .footer-links { display: flex; gap: 18px; flex-wrap: wrap; }
 
-/* 매장 정보 불러오기 실패 */
+/* Salon info failed to load */
 .load-error { width: min(1080px, 100% - 40px); margin: 24px auto; background: #fff4f2; border: 1px solid #e7b7ae; border-radius: var(--radius); padding: 18px 20px; display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
 .load-error p { margin: 0; }
 
-/* 예약 페이지 */
+/* Booking page */
 .choice:disabled { opacity: .5; cursor: not-allowed; }
 .field-note { font-weight: 400; color: var(--ink-2); }
 .muted-text { color: var(--ink-2); margin: 0; }
 .agree a { color: var(--ink); }
 
-/* 법적 고지 · 404 */
+/* Legal pages · 404 */
 .doc-page { padding: 48px 0 96px; }
 .doc-page .wrap { max-width: 760px; }
 .doc-page h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(30px, 4vw, 42px); margin: 6px 0 4px; }
@@ -378,7 +378,7 @@ details.terms p { margin: 6px 0 0; }
 .notfound p { color: var(--ink-2); margin: 0 0 28px; }
 .notfound .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 
-/* ───────── 관리자 추가 ───────── */
+/* ───────── Admin extras ───────── */
 .checking { color: var(--ink-2); padding: 40px 0; }
 .notice { background: var(--bg-2); border-radius: 8px; padding: 8px 12px; font-size: 14px; margin: 0 0 14px; }
 .admin-tabs { gap: 6px; }
@@ -420,7 +420,7 @@ details.terms p { margin: 6px 0 0; }
 
 .admin-section { padding: 0; }
 
-/* ── 관리자: 웹사이트 이미지 ── */
+/* ── Admin: website images ── */
 .img-group { margin: 0 0 36px; }
 .img-group h2 { font-size: 18px; margin: 0 0 12px; }
 .img-group h2 small { font-weight: 500; color: var(--ink-2); font-size: 13px; margin-left: 6px; }
@@ -460,7 +460,7 @@ details.terms p { margin: 6px 0 0; }
   .img-preview .arrow { display: none; }
 }
 
-/* ── 관리자: 매장 정보 ── */
+/* ── Admin: salon info ── */
 .info-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin: 0 0 18px; }
 .info-card h2 { font-size: 18px; margin: 0 0 6px; }
 .info-card h2 small { font-weight: 500; color: var(--ink-2); font-size: 13px; }
@@ -503,7 +503,7 @@ details.terms p { margin: 6px 0 0; }
 }
 .admin-tabs .tab { white-space: nowrap; }
 
-/* 메뉴 줄 저장 상태 */
+/* Menu row save state */
 .svc-row { transition: border-color .25s, background-color .25s, box-shadow .25s; }
 .svc-row.dirty { border-color: #ead39a; background: #fffcf3; }
 .svc-row.dirty button[type=submit] { background: var(--accent); }
@@ -514,7 +514,7 @@ details.terms p { margin: 6px 0 0; }
 .svc-row.failed button[type=submit] { background: var(--danger); }
 .svc-row button[type=submit] { min-width: 86px; }
 
-/* 화면 아래 알림 */
+/* Toast at the bottom of the screen */
 .toast {
   position: fixed; left: 50%; bottom: 24px; z-index: 100; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
   background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 12px; font: 500 14px var(--sans);
@@ -524,10 +524,10 @@ details.terms p { margin: 6px 0 0; }
 .toast.ok::before { content: "✓  "; color: #9fdcab; font-weight: 700; }
 .toast.error { background: var(--danger); }
 
-/* 예약 목록: 지금 보고 있는 기간 */
+/* Booking list: range currently shown */
 .btn.ghost[data-range][aria-pressed="true"] { background: var(--ink); color: var(--bg) !important; }
 
-/* ── 고객 예약 확인·취소 ── */
+/* ── Client manage/cancel booking ── */
 .manage-wrap { max-width: 560px; }
 .manage-wrap .btn { width: 100%; }
 .manage-results { scroll-margin-top: 120px; }

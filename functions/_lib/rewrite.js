@@ -1,5 +1,5 @@
-// 공개 페이지를 내보낼 때 관리자에서 바꾼 이미지·연락처·영업시간·소개글·후기를 HTML에 미리 끼워 넣음
-// → 기본 값이 잠깐 보였다 바뀌는 깜빡임이 없고, 검색엔진도 바뀐 내용을 봄
+// When serving public pages, insert the images, contact info, hours, intro text and reviews changed in the admin page into the HTML up front
+// → no flash of default content being swapped out, and search engines see the updated content
 import { loadSiteImages } from "./media.js";
 import { getSettings, hourRuns } from "./settings.js";
 
@@ -7,7 +7,7 @@ const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const cssUrl = (src) => `url('${String(src).replace(/['\\()\s]/g, "")}')`;
 
-// 기본 브랜드 로고 중 모양 때문에 크기를 보정하던 것
+// Size adjustments that were applied to some default brand logos because of their shape
 const BRAND_CLASS = { "/images/brands/3.png": "brand-tall", "/images/brands/5.png": "brand-small" };
 
 const lookbookHtml = (items) =>
@@ -19,7 +19,7 @@ const lookbookHtml = (items) =>
     )
     .join("");
 
-// 줄바꿈은 <br>로
+// line breaks become <br>
 const textHtml = (s) => esc(s).replace(/\n/g, "<br />");
 const telHref = (phone) => `tel:+1${String(phone).replace(/\D/g, "").slice(-10)}`;
 
@@ -32,13 +32,13 @@ const reviewsHtml = (items) =>
     )
     .join("");
 
-// 푸터 영업시간: "Monday - Saturday / 09:00 AM - 06:00 PM", "Sunday Closed"
+// Footer hours: "Monday - Saturday / 09:00 AM - 06:00 PM", "Sunday Closed"
 const hoursHtml = (hours) =>
   hourRuns(hours)
     .map((r) => (r.closed ? `<p>${r.label} Closed</p>` : `<p>${r.label}<br />${r.open} - ${r.close}</p>`))
     .join("");
 
-// About 영업시간 박스: 여는 날 시간이 모두 같으면 큰 시간 + 요일, 다르면 요일별 목록
+// About hours box: if all open days have the same hours, a large time + weekdays; otherwise a per-day list
 function hoursBoxHtml(hours) {
   const runs = hourRuns(hours);
   const open = runs.filter((r) => !r.closed);
@@ -61,7 +61,7 @@ const brandsHtml = (items) =>
     .join("");
 
 export async function renderPage({ request, env, next }) {
-  // 조건부 요청(304)을 받으면 이미지가 바뀐 HTML을 못 보내므로 항상 원본을 새로 받음
+  // On a conditional request (304) we couldn't send HTML with the updated images, so always fetch the original fresh
   const plain = new Request(request.url, { method: "GET", headers: { accept: request.headers.get("accept") || "text/html" } });
   const res = await next(plain);
   if (!res.ok || !String(res.headers.get("content-type") || "").includes("text/html")) return res;
@@ -71,7 +71,7 @@ export async function renderPage({ request, env, next }) {
     [data, settings] = await Promise.all([loadSiteImages(env.DB), getSettings(env.DB)]);
   } catch (err) {
     console.log(`[rewrite] could not load site data: ${err}`);
-    return res; // DB 문제가 있어도 기본 내용으로 페이지는 보여줌
+    return res; // even if the DB has a problem, show the page with default content
   }
   const { slots } = data;
   const lists = { ...data.lists, reviews: settings.reviews };
@@ -131,7 +131,7 @@ export async function renderPage({ request, env, next }) {
       element(el) {
         const v = salon[el.getAttribute("data-salon-href")];
         if (v) el.setAttribute("href", v);
-        else el.remove(); // 주소가 없는 SNS 버튼은 숨김
+        else el.remove(); // hide social buttons that have no URL
       },
     })
     .on("[data-hours]", {

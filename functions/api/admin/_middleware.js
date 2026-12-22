@@ -1,13 +1,13 @@
 import { json } from "../../_lib/util.js";
 import { hasSession } from "../../_lib/auth.js";
 
-// /api/admin/* 는 로그인 세션이 있어야 사용 가능 (로그인 자체는 제외)
+// /api/admin/* /api/admin/* requires a login session (except login itself)
 export async function onRequest({ request, env, next }) {
   const path = new URL(request.url).pathname;
   if (path === "/api/admin/login") return next();
 
-  // 다른 사이트에서 보낸 요청 차단 (SameSite 쿠키에 더한 이중 확인)
-  // 일반 HTML 폼은 JSON이나 image/* 형식을 보낼 수 없으므로 이 두 형식만 허용 (이미지는 업로드 주소에서만)
+  // Block requests sent from other sites (a second check on top of the SameSite cookie)
+  // Plain HTML forms can't send JSON or image/*, so only these two are allowed (images only at the upload URL)
   const type = String(request.headers.get("content-type") || "").toLowerCase();
   const isImageUpload = request.method === "POST" && path === "/api/admin/images" && /^image\/(jpeg|png|webp)\b/.test(type);
   if (request.method !== "GET" && !type.includes("application/json") && !isImageUpload) {

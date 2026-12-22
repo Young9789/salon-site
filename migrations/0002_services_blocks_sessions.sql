@@ -1,20 +1,20 @@
--- 예약: 고객 이메일, 예약 경로(online | phone)
+-- Bookings: client email, booking source (online | phone)
 ALTER TABLE bookings ADD COLUMN email TEXT;
 ALTER TABLE bookings ADD COLUMN source TEXT NOT NULL DEFAULT 'online';
 
--- 시술 메뉴 (관리자 화면에서 추가·수정)
+-- Services (added and edited in the admin page)
 CREATE TABLE IF NOT EXISTS services (
   id         TEXT PRIMARY KEY,
   category   TEXT NOT NULL,
   name       TEXT NOT NULL,
-  price      INTEGER NOT NULL,            -- 달러
-  duration   INTEGER,                     -- 분. NULL 이면 온라인 예약 불가(전화 문의)
-  pending    INTEGER NOT NULL DEFAULT 0,  -- 1 = 가격·시간 매장 확인 중 (관리자에게만 표시)
-  active     INTEGER NOT NULL DEFAULT 1,  -- 0 = 숨김
+  price      INTEGER NOT NULL,            -- dollars
+  duration   INTEGER,                     -- minutes. NULL = no online booking (call to book)
+  pending    INTEGER NOT NULL DEFAULT 0,  -- 1 = price/duration being confirmed by the salon (shown to admin only)
+  active     INTEGER NOT NULL DEFAULT 1,  -- 0 = hidden
   sort       INTEGER NOT NULL DEFAULT 0
 );
 
--- 예약을 막아 둔 시간 (휴식, 개인 일정 등)
+-- Times blocked from booking (breaks, personal appointments, etc.)
 CREATE TABLE IF NOT EXISTS blocks (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
   date       TEXT NOT NULL,
@@ -25,20 +25,20 @@ CREATE TABLE IF NOT EXISTS blocks (
 );
 CREATE INDEX IF NOT EXISTS idx_blocks_date ON blocks (date);
 
--- 관리자 로그인 세션 (토큰은 해시로만 저장)
+-- Admin login sessions (tokens stored only as hashes)
 CREATE TABLE IF NOT EXISTS admin_sessions (
   token_hash TEXT PRIMARY KEY,
-  expires_at INTEGER NOT NULL            -- unix 초
+  expires_at INTEGER NOT NULL            -- unix seconds
 );
 
--- 로그인 실패 기록 (시도 횟수 제한용)
+-- Login failure records (for attempt limits)
 CREATE TABLE IF NOT EXISTS login_failures (
   ip  TEXT NOT NULL,
-  at  INTEGER NOT NULL                   -- unix 초
+  at  INTEGER NOT NULL                   -- unix seconds
 );
 CREATE INDEX IF NOT EXISTS idx_login_failures_ip ON login_failures (ip, at);
 
--- 시술 메뉴 초기값 (2026-12 사장님 요청 기준)
+-- Initial services (per the owner's request, 2026-12)
 INSERT INTO services (id, category, name, price, duration, pending, sort) VALUES
   ('womens-cut',          'Cut',              'Women''s Cut',                    70,  50, 0, 10),
   ('mens-cut',            'Cut',              'Men''s Cut',                      45,  30, 1, 20),

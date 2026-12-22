@@ -1,4 +1,4 @@
 import { json } from "../../_lib/util.js";
 
-// GET /api/admin/session — 미들웨어를 통과했다면 로그인 상태
+// GET /api/admin/session — if the middleware let us through, we're logged in
 export const onRequestGet = () => json({ ok: true });

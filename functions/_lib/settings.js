@@ -1,5 +1,5 @@
-// 관리자에서 바꿀 수 있는 매장 정보.
-// DB(settings 테이블)에 저장된 값이 있으면 그 값을, 없으면 config.js 의 기본값을 사용합니다.
+// Salon details that can be changed in the admin page.
+// Uses the value stored in the DB (settings table) if there is one, otherwise the default from config.js.
 import { SALON, HOURS, HOLIDAYS } from "./config.js";
 
 export const DEFAULT_CONTENT = {
@@ -28,16 +28,16 @@ export const DEFAULT_REVIEWS = [
   { name: "Larissa L", text: "I am so glad to find Michelle! I have been going to LA/Buena park searching for a hair stylist who can do magic perm and hair cut without damaging your hair and I am very specific with my needs.. so I am so satisfied. I have been royal to this hair salon for 5 ys now." },
 ];
 
-// 관리자에서 바꿀 수 있는 연락처 항목
+// Contact fields editable in the admin page
 export const CONTACT_KEYS = ["phone", "email", "instagram", "yelp"];
 
-// 공개용 설정 전체 (비밀번호 해시는 포함하지 않음)
+// All public settings (never includes the password hash)
 export async function getSettings(db) {
   let rows = [];
   try {
     rows = (await db.prepare("SELECT key, value FROM settings WHERE key IN ('contact','hours','holidays','content','reviews')").all()).results;
   } catch (err) {
-    console.log(`[settings] using defaults: ${err}`); // 테이블이 아직 없을 때 등
+    console.log(`[settings] using defaults: ${err}`); // e.g. when the table doesn't exist yet
   }
   const v = Object.fromEntries(rows.map((r) => [r.key, safeParse(r.value)]));
   return {
@@ -62,13 +62,13 @@ export const saveSetting = (db, key, value) =>
     .bind(key, JSON.stringify(value))
     .run();
 
-// ── 화면 표시용 ──
+// ── For display ──
 const DAY_LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const t12 = (hhmm) => {
   const [h, m] = hhmm.split(":").map(Number);
   return `${String(h % 12 || 12).padStart(2, "0")}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
 };
-// 월요일부터, 같은 시간인 연속된 요일을 묶음 → [{ label: "Monday - Saturday", open, close } | { label, closed: true }]
+// Starting Monday, group consecutive days with the same hours → [{ label: "Monday - Saturday", open, close } | { label, closed: true }]
 export function hourRuns(hours) {
   const key = (i) => (hours[i] ? `${hours[i].open}-${hours[i].close}` : "closed");
   const runs = [];

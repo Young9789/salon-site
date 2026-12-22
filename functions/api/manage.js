@@ -3,15 +3,15 @@ import { json, readJson, nowLocal, addDays, toMin, toHHMM, isHHMM, normalizeUSPh
 import { clientIp, lockedFor, recordFailure } from "../_lib/auth.js";
 import { mailBookingCancelled, mailStoreCancelled } from "../_lib/mail.js";
 
-// POST /api/manage — 고객이 예약번호나 전화번호 중 하나로 예약을 확인하고 취소
-//   { action: "lookup", query }             예약번호: 그 예약 1건 / 전화번호: 다가오는 예약 모두
-//   { action: "cancel", code, date, time }  date·time 은 고객이 화면에서 본 예약 시간
+// POST /api/manage — client looks up and cancels a booking by confirmation number or phone number
+//   { action: "lookup", query }             confirmation number: that one booking / phone number: all upcoming bookings
+//   { action: "cancel", code, date, time }  date/time are the booking time the client saw on screen
 export async function onRequestPost({ request, env, waitUntil }) {
   const body = await readJson(request);
   if (!body || !["lookup", "cancel"].includes(body.action)) return json({ error: "Invalid request." }, 400);
 
-  // 번호를 계속 넣어 보는 것을 막음. 관리자 로그인 실패 횟수와는 따로 셈.
-  // 아는 번호를 중간에 조회해 횟수를 되돌리지 못하도록 성공해도 기록을 지우지 않음
+  // Prevents guessing numbers repeatedly. Counted separately from admin login failures.
+  // Records are not cleared on success, so looking up a known number midway can't reset the count
   const who = `manage:${clientIp(request)}`;
   const wait = await lockedFor(env.DB, who);
   if (wait) {
@@ -20,7 +20,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const input = String((body.action === "lookup" ? body.query : body.code) || "").trim().slice(0, 40);
   if (!input) return json({ error: "Please enter your confirmation number or phone number." }, 400);
 
-  // ── 전화번호로 조회: 아직 지나지 않은 확정 예약만 ──
+  // ── Lookup by phone: only confirmed bookings that haven't passed yet ──
   const phone = body.action === "lookup" ? normalizeUSPhone(input) : null;
   if (phone) {
     const { results } = await env.DB.prepare(
@@ -40,10 +40,10 @@ export async function onRequestPost({ request, env, waitUntil }) {
   }
   if (body.action === "lookup") return json({ bookings: [view(b)] });
 
-  // ── 취소 ──
+  // ── Cancel ──
   const v = view(b);
   if (v.state !== "open") return json({ error: MESSAGES[v.state], booking: v }, 409);
-  // 화면을 열어 둔 사이 매장에서 시간을 바꿨거나 상태가 달라졌으면 취소하지 않음
+  // Don't cancel if the salon changed the time or the status changed while the page was open
   const start = isHHMM(body.time) ? toMin(body.time) : -1;
   const res = await env.DB.prepare(
     `UPDATE bookings SET status = 'cancelled', cancelled_by = 'customer', cancelled_at = datetime('now')
@@ -64,11 +64,11 @@ const MESSAGES = {
   closed: "This booking can't be cancelled online. Please call us.",
 };
 
-// 고객에게 보여 줄 내용만 (메모·이메일 등은 제외)
+// Only what the client should see (no notes, email, etc.)
 function view(b) {
   const now = nowLocal();
   const days = Math.round((Date.parse(b.date) - Date.parse(now.date)) / 86400000);
-  const left = days * 1440 + b.start_min - now.minutes; // 매장 시계 기준 예약까지 남은 분
+  const left = days * 1440 + b.start_min - now.minutes; // minutes until the booking, by the salon's clock
   const cutoff = BOOKING.cancelCutoffHours * 60;
   const state =
     b.status === "cancelled" ? "cancelled"
@@ -76,7 +76,7 @@ function view(b) {
     : left <= 0 ? "past"
     : left < cutoff ? "late"
     : "open";
-  const at = b.start_min - cutoff; // 취소 마감 시각 (전날 이전이면 음수)
+  const at = b.start_min - cutoff; // cancellation cutoff time (negative if before the previous day)
   const back = Math.floor(at / 1440);
   return {
     code: b.code, name: b.name, service: b.service_name, stylist: b.designer_name,

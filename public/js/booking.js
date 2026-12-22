@@ -15,7 +15,7 @@ const state = { service: null, date: null, time: null };
 let slotRequest = 0;
 
 $("call-btn").href = telHref(cfg.salon.phone);
-// 푸터 연락처·영업시간 (관리자에서 바꾼 값)
+// Footer contact info and hours (values changed in the admin page)
 fillSalon(cfg.salon);
 document.querySelector("[data-hours]").innerHTML = hoursHtml(cfg.hours);
 $("sum-stylist").textContent = cfg.stylist.name;
@@ -34,8 +34,8 @@ const addDays = (d, n) => {
   return x.toISOString().slice(0, 10);
 };
 
-// ── 1. 시술 ── 카테고리를 누르면 펼쳐지는 아코디언 (한 번에 하나만 열림)
-// 소요 시간이 정해지지 않은 시술은 전화 예약만
+// ── 1. Service ── accordion that expands when a category is clicked (only one open at a time)
+// services without a set duration are phone booking only
 const groups = [];
 cfg.services.forEach((s) => {
   let g = groups.find((x) => x.cat === s.category);
@@ -84,7 +84,7 @@ $("services").addEventListener("click", (e) => {
   if (!btn || btn.disabled) return;
   press($("services"), btn);
   state.service = cfg.services.find((s) => s.id === btn.dataset.id);
-  // 선택한 시술을 카테고리 머리글에 표시 (접혀 있어도 보이도록)
+  // Show the selected service in the category header (visible even when collapsed)
   $("services").querySelectorAll(".pick-cat").forEach((c) => {
     const picked = c.contains(btn);
     c.classList.toggle("has-pick", picked);
@@ -96,7 +96,7 @@ $("services").addEventListener("click", (e) => {
   render();
 });
 
-// ── 2. 날짜 (월 달력) ──
+// ── 2. Date (month calendar) ──
 const MONTH_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const isOpen = (d) => !cfg.holidays.includes(d) && cfg.hours[new Date(d + "T00:00:00Z").getUTCDay()];
 const firstDate = cfg.today;
@@ -154,7 +154,7 @@ $("dates").addEventListener("click", (e) => {
   scrollTo("step-time");
 });
 
-// ── 3. 시간 ──
+// ── 3. Time ──
 async function loadSlots(notice = "") {
   state.time = null;
   unlock("step-info", false);
@@ -165,7 +165,7 @@ async function loadSlots(notice = "") {
     const q = new URLSearchParams({ date: state.date, service: state.service.id });
     const res = await fetch("/api/slots?" + q);
     const data = await res.json();
-    if (req !== slotRequest) return; // 더 최근 요청이 있으면 무시
+    if (req !== slotRequest) return; // ignore if there's a newer request
     if (!res.ok) throw new Error(data.error);
     const banner = notice ? `<p class="slot-notice" role="alert">${esc(notice)}</p>` : "";
     $("times").innerHTML = banner + (data.slots.length
@@ -187,7 +187,7 @@ $("times").addEventListener("click", (e) => {
   render();
 });
 
-// ── 요약 ──
+// ── Summary ──
 function render() {
   const set = (id, text) => {
     $(id).textContent = text || "Not selected";
@@ -202,13 +202,13 @@ function render() {
   $("error").textContent = "";
 }
 
-// 전화번호 자동 서식 (909) 555-0123
+// Auto-format phone number (909) 555-0123
 const form = $("booking-form");
 form.phone.addEventListener("input", (e) => {
   e.target.value = formatUSPhone(e.target.value);
 });
 
-// ── 4. 제출 ──
+// ── 4. Submit ──
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
   const err = $("error");
@@ -240,8 +240,8 @@ form.addEventListener("submit", async (e) => {
     if (!res.ok) {
       const msg = data.error || "Booking failed. Please try again.";
       if (res.status === 409) {
-        // 그 사이 다른 예약이 들어온 경우: 시간 목록을 새로 불러오고, 시간 단계로 이동해 다시 고르게 함
-        // (loadSlots가 render()로 에러 문구를 지우므로 먼저 호출한 뒤 문구를 설정)
+        // Someone else booked in the meantime: reload the time list and go to the time step to pick again
+        // (loadSlots clears the error via render(), so call it first, then set the message)
         loadSlots(msg);
         $("step-time").scrollIntoView({ behavior: "smooth", block: "start" });
       }

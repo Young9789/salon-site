@@ -1,4 +1,4 @@
 import { renderPage } from "./_lib/rewrite.js";
 
-// GET /manage — 고객 예약 확인·취소 (관리자에서 바꾼 매장 정보 반영)
+// GET /manage — client manage/cancel booking (reflects salon details changed in the admin page)
 export const onRequestGet = (context) => renderPage(context);

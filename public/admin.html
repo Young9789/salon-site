@@ -34,7 +34,7 @@
         <p class="error" id="login-error" role="alert"></p>
       </form>
 
-      <!-- ── 예약 ── -->
+      <!-- ── Bookings ── -->
       <section id="tab-bookings" class="admin-section" hidden>
         <div class="admin-bar">
           <h1>Bookings</h1>
@@ -53,7 +53,7 @@
         <div id="list"></div>
       </section>
 
-      <!-- ── 메뉴 ── -->
+      <!-- ── Menu ── -->
       <section id="tab-menu" class="admin-section" hidden>
         <div class="admin-bar"><h1>Menu &amp; prices</h1></div>
         <p class="hint-text">Changes show on the website right away. Leave <b>Minutes</b> empty for services customers must call to book.
@@ -70,7 +70,7 @@
         <div id="svc-list"></div>
       </section>
 
-      <!-- ── 이미지 ── -->
+      <!-- ── Images ── -->
       <section id="tab-images" class="admin-section" hidden>
         <div class="admin-bar"><h1>Website images</h1></div>
         <p class="hint-text">Replace photos on the Home and About pages, and manage the lookbook and brand logos.
@@ -80,14 +80,14 @@
         <input type="file" id="img-file" accept="image/jpeg,image/png,image/webp" hidden />
       </section>
 
-      <!-- ── 매장 정보 ── -->
+      <!-- ── Salon info ── -->
       <section id="tab-info" class="admin-section" hidden>
         <div class="admin-bar"><h1>Salon info</h1></div>
         <p class="hint-text">Changes show on the website right away after you save each section.</p>
         <p class="banner" id="info-banner" role="status" hidden></p>
         <div id="info-root"><p class="empty">Loading…</p></div>
 
-        <!-- 비밀번호 변경 (불러오기와 상관없이 항상 표시) -->
+        <!-- Change password (always shown, regardless of loading) -->
         <form class="info-card" id="form-password" autocomplete="on">
           <h2>Admin password</h2>
           <p class="info-note">After changing it, other devices are logged out. Use at least 10 characters.</p>
@@ -103,7 +103,7 @@
     </div>
   </main>
 
-  <!-- 전화 예약 -->
+  <!-- Phone booking -->
   <dialog id="dlg-booking" class="dlg">
     <form method="dialog" id="form-booking">
       <h2>New phone booking</h2>
@@ -122,7 +122,7 @@
     </form>
   </dialog>
 
-  <!-- 시간 변경 -->
+  <!-- Reschedule -->
   <dialog id="dlg-move" class="dlg">
     <form method="dialog" id="form-move">
       <h2>Change time</h2>
@@ -136,7 +136,7 @@
     </form>
   </dialog>
 
-  <!-- 예약 취소 -->
+  <!-- Cancel booking -->
   <dialog id="dlg-cancel" class="dlg">
     <form method="dialog" id="form-cancel">
       <h2 id="cancel-title">Cancel booking</h2>
@@ -152,7 +152,7 @@
     </form>
   </dialog>
 
-  <!-- 시간 막기 -->
+  <!-- Block time -->
   <dialog id="dlg-block" class="dlg">
     <form method="dialog" id="form-block">
       <h2>Block time</h2>
@@ -169,7 +169,7 @@
     </form>
   </dialog>
 
-  <!-- 이미지 미리보기·저장 -->
+  <!-- Image preview & save -->
   <dialog id="dlg-image" class="dlg dlg-wide">
     <form method="dialog" id="form-image">
       <h2 id="img-dlg-title">Preview</h2>

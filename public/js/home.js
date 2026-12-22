@@ -1,21 +1,21 @@
 import { loadConfig, fillSalon, usd, esc, hoursHtml } from "./common.js";
 
-// 다이얼로그를 애니메이션과 함께 닫기 (Esc 키 포함)
+// Close a dialog with an animation (including the Esc key)
 const closeAnimated = (dlg) => {
   if (!dlg.open || dlg.classList.contains("closing")) return;
   dlg.classList.add("closing");
   const done = () => { dlg.classList.remove("closing"); dlg.close(); };
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return done();
   dlg.addEventListener("animationend", function onEnd(e) {
-    if (e.target !== dlg) return; // 배경 애니메이션이 끝날 때만
+    if (e.target !== dlg) return; // only when the backdrop animation ends
     dlg.removeEventListener("animationend", onEnd);
     done();
   });
-  setTimeout(() => dlg.open && dlg.classList.contains("closing") && done(), 800); // 안전장치
+  setTimeout(() => dlg.open && dlg.classList.contains("closing") && done(), 800); // fallback
 };
 const animateCancel = (dlg) => dlg.addEventListener("cancel", (e) => { e.preventDefault(); closeAnimated(dlg); });
 
-// 영상: 재생 버튼을 누르면 전체 화면 창에서 Vimeo 재생 (그 전에는 외부 요청 없음)
+// Video: the play button opens Vimeo in a fullscreen dialog (no external requests before that)
 const videoLb = document.getElementById("video-lb");
 const videoFrame = document.getElementById("video-frame");
 document.getElementById("play-video")?.addEventListener("click", () => {
@@ -28,14 +28,14 @@ document.getElementById("video-close").addEventListener("click", () => closeAnim
 animateCancel(videoLb);
 videoLb.addEventListener("click", (e) => { if (e.target === videoLb) closeAnimated(videoLb); });
 videoLb.addEventListener("close", () => {
-  videoFrame.innerHTML = ""; // 닫으면 영상 정지
+  videoFrame.innerHTML = ""; // closing stops the video
   document.body.classList.remove("lb-open");
   document.getElementById("play-video").focus();
 });
 
-// ── 룩북: 스크롤 등장 애니메이션 ──
+// ── Lookbook: scroll-in animation ──
 const shots = [...document.querySelectorAll(".lux-shot")];
-// (사진 자체는 clip-path로 완전히 가려져 있어 감지가 안 되므로, 갤러리 영역을 감지)
+// (the photos themselves are fully hidden by clip-path and can't be detected, so observe the gallery area)
 const grid = document.getElementById("lookbook-grid");
 if ("IntersectionObserver" in window && grid) {
   document.documentElement.classList.add("js-reveal");
@@ -51,7 +51,7 @@ if ("IntersectionObserver" in window && grid) {
   io.observe(grid);
 }
 
-// ── 룩북: 라이트박스(스와이프 슬라이더) ──
+// ── Lookbook: lightbox (swipe slider) ──
 const lb = document.getElementById("lightbox");
 const track = document.getElementById("lb-track");
 const photos = shots.map((b) => b.querySelector("img"));
@@ -90,13 +90,13 @@ lb.addEventListener("keydown", (e) => {
   if (e.key === "ArrowRight") { e.preventDefault(); go(current + 1); }
   if (e.key === "ArrowLeft") { e.preventDefault(); go(current - 1); }
 });
-// 사진 바깥(어두운 배경)을 누르면 닫기
+// Clicking outside the photo (dark background) closes it
 track.addEventListener("click", (e) => { if (e.target.classList.contains("lb-slide")) closeAnimated(lb); });
 
 const cfg = await loadConfig();
 fillSalon(cfg.salon);
 
-// 카테고리별 머리글·아이콘 (기존 사이트와 동일). 새 카테고리는 기본값 사용.
+// Per-category headings and icons (same as the original site). New categories use the default.
 const CAT_STYLE = {
   "Cut": { eyebrow: "Cutting", title: "Hair Cutting", icon: "icon-cut.png" },
   "Perm": { eyebrow: "Styling", title: "Hair Perm", icon: "icon-pins.png" },
@@ -128,5 +128,5 @@ menu.innerHTML = Object.entries(groups)
   .join("");
 menu.removeAttribute("aria-busy");
 
-// 영업시간 (서버에서 이미 넣어 보내지만, 화면이 열린 뒤 값이 바뀌었을 수도 있어 한 번 더 맞춤)
+// Hours (already inserted by the server, but adjusted once more in case the values changed after the page opened)
 document.getElementById("hours").innerHTML = hoursHtml(cfg.hours);

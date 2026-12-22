@@ -1,5 +1,5 @@
-/* 메인·About 페이지: 기존 poshsalon.beauty 디자인(검정 + 탄 컬러, Jost / Playfair Display)
-   검정 헤더·푸터는 예약 페이지에서도 쓰므로 색·글꼴 변수는 :root에 둠 */
+/* Home & About pages: original poshsalon.beauty design (black + tan, Jost / Playfair Display)
+   The black header/footer is also used on the booking page, so color and font variables live in :root */
 :root {
   --lux-black: #000;
   --lux-tan: #d1b096;
@@ -41,7 +41,7 @@ body.lux {
   background: var(--lux-tan); color: #fff; font-size: 10px; line-height: 15px; text-align: center; font-weight: 700;
 }
 
-/* 헤더 */
+/* Header */
 .lux-header {
   position: sticky; top: 0; z-index: 20; display: flex; align-items: center; height: 80px; background: #000; padding-left: 50px;
 }
@@ -55,7 +55,7 @@ body.lux {
 }
 .lux-header-book:hover { background: #fff; }
 
-/* 히어로 */
+/* Hero */
 .lux-hero { position: relative; background: #000; min-height: min(820px, calc(100vh - 80px)); display: flex; align-items: flex-end; overflow: hidden; }
 .lux-hero-img { position: absolute; top: 0; right: 0; width: 80%; height: 100%; object-fit: cover; object-position: 30% center; }
 .lux-hero-text { position: relative; padding: 0 0 70px 110px; max-width: 640px; }
@@ -63,12 +63,12 @@ body.lux {
   font: 600 clamp(36px, 5vw, 60px)/1.2 var(--lux-sans); text-transform: uppercase; color: #fff; margin: 20px 0 36px;
 }
 
-/* 소개 2단 */
+/* Two-column intro */
 .lux-intro { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; padding: 120px 0; }
 .lux-intro-tight { padding: 0 0 50px; align-items: start; }
 .lux-intro p { margin: 0; }
 
-/* 메뉴 */
+/* Menu */
 .lux-menu { background: #000; padding: 60px 0; }
 .lux-menu-inner { width: min(980px, 100% - 100px); margin: 0 auto; }
 .lux-cat { display: grid; grid-template-columns: 300px 1fr; gap: 40px; align-items: center; padding: 60px 0; border-bottom: 1px solid #333; }
@@ -84,13 +84,13 @@ body.lux {
 .lux-item .d { flex: 1; min-width: 16px; border-bottom: 1px dashed #777; transform: translateY(-5px); }
 .lux-item .p { color: var(--lux-price); font-size: 20px; white-space: nowrap; }
 
-/* 룩북 */
+/* Lookbook */
 #lookbook { padding: 140px 0 160px; }
 .lux-gallery {
   display: grid; grid-template-columns: 2fr 1fr 1fr; grid-auto-rows: 260px; grid-auto-flow: dense; gap: 10px;
 }
 .lux-gallery img { width: 100%; height: 100%; object-fit: cover; display: block; }
-/* 사진 4장마다 같은 배치(큰 사진 / 위아래 2장 / 세로 긴 사진)를 반복 — 관리자에서 사진 수를 바꿔도 유지 */
+/* Repeat the same layout every 4 photos (large / two stacked / tall) — holds even if the photo count changes in the admin page */
 .lux-gallery .g1 { grid-column: 1; grid-row: span 2; }
 .lux-gallery .g2, .lux-gallery .g3 { grid-column: 2; }
 .lux-gallery .g4 { grid-column: 3; grid-row: span 2; }
@@ -99,7 +99,7 @@ body.lux {
 .lux-shot:hover img { transform: scale(1.04); }
 .lux-shot:focus-visible { outline: 2px solid var(--lux-tan); outline-offset: 3px; }
 
-/* 스크롤 등장 애니메이션: 커튼이 걷히듯 열리고 사진이 살짝 줌아웃 */
+/* Scroll-in animation: opens like a curtain being drawn while the photo zooms out slightly */
 .js-reveal .lux-shot { clip-path: inset(100% 0 0 0); transition: clip-path 1.2s cubic-bezier(.77,0,.18,1); transition-delay: calc(var(--i, 0) * 140ms); }
 .js-reveal .lux-shot img { transform: scale(1.25); transition: transform 1.8s cubic-bezier(.2,.7,.2,1); transition-delay: calc(var(--i, 0) * 140ms); }
 .js-reveal .lux-shot.in { clip-path: inset(0 0 0 0); }
@@ -109,10 +109,10 @@ body.lux {
   .js-reveal .lux-shot, .js-reveal .lux-shot img { clip-path: none; transform: none; transition: none; }
 }
 
-/* 라이트박스 */
+/* Lightbox */
 .lux-lightbox { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #0b0b0b; color: #fff; overflow: hidden; }
 .lux-lightbox::backdrop { background: rgba(0,0,0,.6); }
-/* 열기: 배경이 서서히 어두워지고 사진·영상이 살짝 떠오름 / 닫기: 사진이 가라앉으며 줄어든 뒤 배경이 사라짐 */
+/* Open: background darkens gradually and the photo/video rises slightly / Close: the photo sinks and shrinks, then the background fades */
 .lux-lightbox[open] { animation: lb-bg-in .5s cubic-bezier(.2,.7,.2,1); }
 .lux-lightbox[open] .lb-track, .lux-lightbox[open] .vlb-frame { animation: lb-content-in .7s cubic-bezier(.16,1,.3,1) both .05s; }
 .lux-lightbox[open] .lb-top, .lux-lightbox[open] .lb-nav { animation: lb-bg-in .6s ease both .15s; }
@@ -145,25 +145,25 @@ body.lb-open { overflow: hidden; }
 .vlb-frame { width: min(100vw - 40px, (100dvh - 140px) * 16 / 9); aspect-ratio: 16 / 9; background: #000; }
 .vlb-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
 
-/* 브랜드 */
+/* Brands */
 .lux-brands { background: #000; padding: 110px 0 100px; }
 .lux-brands .lux-h { color: #fff; }
 .lux-brand-row { display: grid; grid-template-columns: repeat(var(--cols, 5), 1fr); margin-top: 80px; border-left: 1px solid #333; }
 .lux-brand-row img { width: 100%; height: 110px; object-fit: contain; padding: 20px 26px; border-right: 1px solid #333; }
-/* AMVLON 로고는 위쪽 장식 때문에 글자가 아래로 처져 보여서 살짝 올리고 줄임 */
+/* The AMVLON logo looks low because of its top ornament, so nudge it up and shrink it a bit */
 .lux-brand-row .brand-tall { padding: 16px 30px 32px; }
 .lux-brand-row .brand-small { padding: 30px 40px; }
 
-/* 데스티네이션 */
-/* 섹션 높이는 왼쪽 글 영역이 정하고, 오른쪽 사진은 그 높이에 맞춰 채움 */
+/* Destination */
+/* Section height is set by the text column on the left; the photo on the right fills that height */
 .lux-split { position: relative; display: grid; grid-template-columns: 1fr 1fr; margin-top: 150px; background: var(--lux-light); }
 .lux-split-text { padding: 100px clamp(24px, 10%, 128px); max-width: 760px; justify-self: end; width: 100%; }
 .lux-split-text > p { margin: 30px 0 0; }
 .lux-split-text .lux-btn { margin-top: 50px; }
 .lux-split-img { position: absolute; top: 0; right: 0; width: 50%; height: 100%; object-fit: cover; display: block; }
 
-/* 영상 */
-/* 검정 박스는 좌우 100px만 남기고 넓게, 내용은 가운데 1140px (기존 사이트와 동일) */
+/* Video */
+/* Black box is wide, leaving only 100px on each side; content centered at 1140px (same as the original site) */
 .lux-video-section { padding: 150px 100px; }
 .lux-video { background: #000; padding: 150px 0; }
 .lux-video-inner { display: grid; grid-template-columns: 1fr 1fr; width: min(1140px, 100% - 40px); margin: 0 auto; }
@@ -179,7 +179,7 @@ body.lb-open { overflow: hidden; }
 .lux-book-photo img { width: 100%; height: auto; display: block; }
 .lux-book-photo .lux-btn { position: absolute; inset: 0; margin: auto; width: max-content; }
 
-/* CTA 배너 */
+/* CTA banner */
 .lux-cta { background: #222 url(/images/home/cta-bg.jpg) center / cover no-repeat; padding: 210px 0 100px; color: #fff; }
 .lux-cta .lux-h { color: #fff; max-width: 780px; font-size: clamp(30px, 4vw, 48px); }
 .lux-cta-link { display: inline-flex; align-items: center; gap: 34px; margin-top: 50px; color: #fff; text-decoration: none; }
@@ -187,7 +187,7 @@ body.lb-open { overflow: hidden; }
 .lux-cta-link span { font: 600 22px var(--lux-sans); text-transform: uppercase; letter-spacing: 3px; }
 .lux-cta-link:hover span { color: var(--lux-tan); }
 
-/* 푸터 */
+/* Footer */
 .lux-footer { background: #000; color: #a8a8a8; padding: 100px 0 0; font-size: 18px; font-family: var(--lux-sans); line-height: 1.5; }
 .lux-footer-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; padding-bottom: 80px; }
 .lux-footer h3 { color: #fff; font: 600 22px var(--lux-sans); text-transform: uppercase; margin: 0 0 20px; }
@@ -206,7 +206,7 @@ body.lb-open { overflow: hidden; }
 .lux-footer-bottom { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-top: 1px solid #333; padding: 30px 0; width: 100%; padding-inline: max(20px, calc((100% - 1110px) / 2)); }
 .lux-footer #hours p { margin: 0 0 12px; }
 
-/* About 페이지 */
+/* About page */
 .lux-banner { background: #222 center / cover no-repeat; height: 365px; display: flex; align-items: center; }
 .lux-banner .lux-wrap { width: calc(100% - 170px); }
 .lux-banner .lux-h { color: #fff; }
@@ -217,7 +217,7 @@ body.lb-open { overflow: hidden; }
 .lux-welcome-imgs { display: grid; grid-template-columns: 300px 300px; gap: 40px; margin-top: 50px; }
 .lux-welcome-imgs img { width: 100%; height: 450px; object-fit: cover; display: block; }
 .lux-testimonials { padding: 150px 0 160px; width: min(1400px, 100% - 80px); }
-/* 후기: 한 화면에 3개(모바일 1개)씩, 나머지는 옆으로 밀어서 보기 */
+/* Reviews: 3 per screen (1 on mobile); swipe sideways for the rest */
 .lux-quote-grid {
   display: flex; margin-top: 80px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
   scrollbar-width: none; overscroll-behavior-x: contain;
@@ -258,7 +258,7 @@ body.lb-open { overflow: hidden; }
 
 .lux .floating-book { background: var(--lux-tan); color: #000 !important; border-radius: 0; text-transform: uppercase; letter-spacing: 2px; font-family: var(--lux-sans); }
 
-/* 모바일 */
+/* Mobile */
 .lux-nav a, .lux-header-book { white-space: nowrap; }
 @media (max-width: 1270px) {
   .lux-nav { gap: 30px; margin-left: 40px; }

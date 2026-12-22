@@ -1,8 +1,8 @@
 import { json, readJson } from "../../_lib/util.js";
 import { clientIp, lockedFor, recordFailure, clearFailures, checkPassword, setPassword, endOtherSessions } from "../../_lib/auth.js";
 
-// POST /api/admin/password { current, next } — 관리자 비밀번호 변경
-// 현재 비밀번호를 다시 확인하고(틀리면 로그인과 같은 횟수 제한 적용), 바꾼 뒤 다른 기기의 로그인은 모두 끊음
+// POST /api/admin/password { current, next } — change the admin password
+// Re-checks the current password (wrong attempts count toward the same limit as login), and after the change signs out all other devices
 export async function onRequestPost({ request, env }) {
   const body = await readJson(request);
   if (!body) return json({ error: "Invalid request." }, 400);
